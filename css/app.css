@@ -88,6 +88,7 @@ p { margin: 0 0 .6rem; }
 .page-head h1 { font-size: 1.5rem; margin-bottom: 4px; }
 .section-title { font-size: 1.05rem; margin: 4px 2px -4px; }
 .footnote { margin-top: 4px; }
+.footnote a { text-decoration: underline; text-underline-offset: 2px; }
 .family { display: flex; flex-direction: column; gap: 10px; }
 .family-title { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 6px 2px 0; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
@@ -124,6 +125,14 @@ p { margin: 0 0 .6rem; }
 .field-label { font-size: .8rem; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .input { width: 100%; min-height: var(--tap); padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); font-size: max(16px, 1rem); -webkit-appearance: none; appearance: none; }
 .input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+textarea.input { min-height: 112px; padding: 12px 14px; line-height: 1.45; resize: vertical; font-family: inherit; }
+.input[aria-invalid="true"] { border-color: var(--bad); }
+.field-error { color: var(--bad); font-size: .85rem; font-weight: 600; }
+.field-error:empty { display: none; }
+.request-note { background: var(--primary-soft); }
+.btn-row.wrap.request-actions .btn { flex-basis: 200px; }
+.request-note p { margin: 4px 0 0; }
+.request-note .input { margin-top: 10px; }
 .notice { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 10px 12px; margin: 10px 0; font-size: .9rem; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .notice p { margin: 0 0 6px; }
 .notice.warn { background: var(--warn-bg); border-color: var(--warn); }

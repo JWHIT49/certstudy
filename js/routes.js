@@ -7,10 +7,12 @@ import { resultsView } from './views/results.js';
 import { skillsView } from './views/skills.js';
 import { searchView } from './views/search.js';
 import { settingsView } from './views/settings.js';
+import { requestView } from './views/request.js';
 
 export function registerRoutes(on) {
   on('/', libraryView);
   on('/settings', settingsView);
+  on('/request', requestView);
   on('/c/:pack', certHomeView);
   on('/c/:pack/guide', guideListView);
   on('/c/:pack/guide/:gid', guideTocView);
