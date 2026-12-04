@@ -2,7 +2,7 @@
 
 An offline-first study app for certification exams. It runs in the browser, installs to the iPhone Home Screen like a native app, and keeps working without a connection. Everything it shows comes from plain JSON "content packs", so adding another certification means adding a folder, not changing code.
 
-Packs so far: **AB-400** (Extending Microsoft Power Platform Solutions with Code and AI: a 46-section study guide, an 88-skill confidence tracker and a 60-question practice exam with a case study) and **AB-410** (Building Intelligent Applications: a 36-section guide with a PL-200 to AB-410 comparison, a 48-skill tracker and a 60-question practice exam with a case study). The library groups packs by their `family` (for example "Power Platform").
+Packs so far, each with a study guide, a skills tracker and a 60-question practice exam: **AB-400** and **AB-410** (Power Platform), **AB-620** and **AI-103** (AI and agents), **AB-210**, **AB-250** and **MB-230** (Dynamics 365: customer experience) and **SC-100** (Security: Microsoft Cybersecurity Architect, with an 81-skill tracker and two case studies in its practice exam). The library groups packs by their `family` (for example "Power Platform").
 
 ## What it does
 

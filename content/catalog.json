@@ -147,6 +147,27 @@
         "questions": 60
       },
       "path": "mb-230/pack.json"
+    },
+    {
+      "id": "sc-100",
+      "order": 80,
+      "code": "SC-100",
+      "title": "Microsoft Cybersecurity Architect",
+      "short": "Cybersecurity Architect Expert",
+      "vendor": "Microsoft",
+      "family": "Security",
+      "version": "2026.12.03",
+      "updated": "2026-12-03",
+      "accent": "#107c10",
+      "description": "Study guide, 81-skill tracker and a 60-question practice exam for the SC-100 exam (skills measured as of Oct 21, 2026), the exam for the Cybersecurity Architect Expert certification.",
+      "counts": {
+        "guides": 1,
+        "sections": 36,
+        "skills": 81,
+        "exams": 1,
+        "questions": 60
+      },
+      "path": "sc-100/pack.json"
     }
   ]
 }

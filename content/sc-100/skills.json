@@ -1,0 +1,781 @@
+{
+ "schema": 1,
+ "groups": [
+  {
+   "id": "g1",
+   "domain": 1,
+   "title": "Design a resiliency strategy for ransomware and other attacks",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 1,
+     "text": "Design a security strategy to support business resiliency goals, including identifying and prioritizing threats to business-critical assets",
+     "refs": [
+      "d1-resiliency-ransomware"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 2,
+     "text": "Design solutions for business continuity and disaster recovery (BCDR), including secure backup and restore for hybrid and multicloud environments",
+     "refs": [
+      "d1-resiliency-ransomware"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 3,
+     "text": "Design solutions for mitigating ransomware attacks, including prioritization of BCDR and privileged access",
+     "refs": [
+      "d1-resiliency-ransomware",
+      "d2-privileged-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 4,
+     "text": "Evaluate solutions for security updates",
+     "refs": [
+      "d1-resiliency-ransomware"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g2",
+   "domain": 1,
+   "title": "Align with MCRA, MCSB and the Zero Trust adoption framework",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 5,
+     "text": "Design solutions that align with best practices for cybersecurity capabilities and controls",
+     "refs": [
+      "d1-mcra-mcsb-zero-trust"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 6,
+     "text": "Design solutions that align with best practices for protecting against insider, external, and supply chain attacks",
+     "refs": [
+      "d1-mcra-mcsb-zero-trust"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 7,
+     "text": "Design AI solutions that align to the Microsoft Cloud Security Benchmark",
+     "refs": [
+      "d1-mcra-mcsb-zero-trust",
+      "d3-saas-paas-iaas"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 8,
+     "text": "Design solutions that align with the Zero Trust adoption framework",
+     "refs": [
+      "d1-mcra-mcsb-zero-trust"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g3",
+   "domain": 1,
+   "title": "Align with the Cloud Adoption Framework and the Well-Architected Framework",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 9,
+     "text": "Design a strategy for secure AI adoption",
+     "refs": [
+      "d1-caf-waf-governance",
+      "d3-saas-paas-iaas",
+      "d4-microsoft-365"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 10,
+     "text": "Design a new or evaluate an existing strategy for security and governance based on the Microsoft Cloud Adoption Framework for Azure (CAF) and the Azure Well-Architected Framework (WAF)",
+     "refs": [
+      "d1-caf-waf-governance"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 11,
+     "text": "Recommend solutions for security and governance based on the Microsoft Cloud Adoption Framework for Azure (CAF) and the Azure Well-Architected Framework",
+     "refs": [
+      "d1-caf-waf-governance"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 12,
+     "text": "Design solutions for implementing and governing security by using Azure landing zones",
+     "refs": [
+      "d1-caf-waf-governance"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 13,
+     "text": "Design a DevSecOps process that aligns with best practices in the Microsoft Cloud Adoption Framework for Azure (CAF)",
+     "refs": [
+      "d1-caf-waf-governance",
+      "d4-applications"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g4",
+   "domain": 2,
+   "title": "Design solutions for security operations",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 14,
+     "text": "Design a solution for detection and response that includes extended detection and response (XDR) and security information and event management (SIEM)",
+     "refs": [
+      "d2-security-operations"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 15,
+     "text": "Design a solution for centralized logging and auditing, including Microsoft Purview Audit",
+     "refs": [
+      "d2-security-operations"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 16,
+     "text": "Design monitoring to support hybrid and multicloud environments",
+     "refs": [
+      "d2-security-operations"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 17,
+     "text": "Design a solution for security orchestration, automation, and response (SOAR), including Microsoft Sentinel and Microsoft Defender XDR",
+     "refs": [
+      "d2-security-operations"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 18,
+     "text": "Design and evaluate security workflows, including incident response, threat hunting, and incident management",
+     "refs": [
+      "d2-security-operations"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 19,
+     "text": "Design and evaluate threat detection coverage by using MITRE ATT&CK matrices, including Enterprise, Mobile, and industrial control systems (ICS)",
+     "refs": [
+      "d2-security-operations"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g5",
+   "domain": 2,
+   "title": "Design solutions for identity and access management",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 20,
+     "text": "Design a solution for agent identities using Microsoft Entra Agent ID and conditional access policies",
+     "refs": [
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 21,
+     "text": "Design a solution for access to software as a service (SaaS), platform as a service (PaaS), infrastructure as a service (IaaS), hybrid/on-premises, and multicloud resources, including identity, networking, and application controls",
+     "refs": [
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 22,
+     "text": "Design a solution for Microsoft Entra ID, including hybrid and multi-cloud environments",
+     "refs": [
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 23,
+     "text": "Design a solution for external identities, including business-to-business (B2B) and decentralized identity",
+     "refs": [
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 24,
+     "text": "Design a modern authentication and authorization strategy, including Conditional Access, continuous access evaluation, risk scoring, and protected actions",
+     "refs": [
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 25,
+     "text": "Validate the alignment of Conditional Access policies with a Zero Trust strategy",
+     "refs": [
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 26,
+     "text": "Specify requirements to harden Active Directory Domain Services (AD DS)",
+     "refs": [
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 27,
+     "text": "Design a solution to manage secrets, keys, and certificates",
+     "refs": [
+      "d2-identity-access",
+      "d4-data"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g6",
+   "domain": 2,
+   "title": "Design solutions for securing privileged access",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 28,
+     "text": "Design a solution for assigning and delegating privileged roles by using the enterprise access model",
+     "refs": [
+      "d2-privileged-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 29,
+     "text": "Evaluate the security and governance of Microsoft Entra ID, including Microsoft Entra Privileged Identity Management (PIM), entitlement management, and access reviews",
+     "refs": [
+      "d2-privileged-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 30,
+     "text": "Evaluate the security and governance of Active Directory Domain Services (AD DS), including resilience to common attacks",
+     "refs": [
+      "d2-privileged-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 31,
+     "text": "Design a solution for securing the administration of cloud tenants, including SaaS and multicloud infrastructure and platforms",
+     "refs": [
+      "d2-privileged-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 32,
+     "text": "Design a solution for cloud infrastructure entitlement management",
+     "refs": [
+      "d2-privileged-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 33,
+     "text": "Evaluate an access review management solution",
+     "refs": [
+      "d2-privileged-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 34,
+     "text": "Design a solution for secure workstations for privileged access, including remote access",
+     "refs": [
+      "d2-privileged-access"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g7",
+   "domain": 2,
+   "title": "Design solutions for regulatory compliance",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 35,
+     "text": "Translate compliance requirements into security controls",
+     "refs": [
+      "d2-regulatory-compliance"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 36,
+     "text": "Design a solution to address compliance requirements by using Microsoft Purview",
+     "refs": [
+      "d2-regulatory-compliance"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 37,
+     "text": "Design Azure Policy solutions to address security and compliance requirements",
+     "refs": [
+      "d2-regulatory-compliance"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 38,
+     "text": "Evaluate and validate alignment with regulatory standards and benchmarks by using Microsoft Defender for Cloud",
+     "refs": [
+      "d2-regulatory-compliance",
+      "d3-posture-management"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g8",
+   "domain": 3,
+   "title": "Design security posture management for hybrid and multicloud environments",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 39,
+     "text": "Evaluate security posture by using Microsoft Defender for Cloud, including the Microsoft Cloud Security Benchmark (MCSB)",
+     "refs": [
+      "d3-posture-management",
+      "d2-regulatory-compliance"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 40,
+     "text": "Evaluate security posture by using Microsoft Secure Score",
+     "refs": [
+      "d3-posture-management",
+      "d4-microsoft-365"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 41,
+     "text": "Design integrated security posture management solutions that include Microsoft Defender for Cloud in hybrid and multi-cloud environments",
+     "refs": [
+      "d3-posture-management"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 42,
+     "text": "Select cloud workload protection solutions in Microsoft Defender for Cloud",
+     "refs": [
+      "d3-posture-management"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 43,
+     "text": "Design a solution for integrating hybrid and multicloud environments by using Azure Arc",
+     "refs": [
+      "d3-posture-management",
+      "d3-endpoints"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 44,
+     "text": "Design a solution for Microsoft Defender External Attack Surface Management (Defender EASM)",
+     "refs": [
+      "d3-posture-management"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 45,
+     "text": "Specify requirements and priorities for a posture management process that uses Microsoft Security Exposure Management attack paths, attack surface reduction, security insights, and initiatives",
+     "refs": [
+      "d3-posture-management"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g9",
+   "domain": 3,
+   "title": "Specify requirements for securing server and client endpoints",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 46,
+     "text": "Specify security requirements for servers, including multiple platforms and operating systems",
+     "refs": [
+      "d3-endpoints"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 47,
+     "text": "Specify security requirements for mobile devices and clients, including endpoint protection, hardening, and configuration",
+     "refs": [
+      "d3-endpoints"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 48,
+     "text": "Specify security requirements for IoT devices and embedded systems",
+     "refs": [
+      "d3-endpoints"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 49,
+     "text": "Evaluate solutions for securing operational technology (OT) and industrial control systems (ICS) by using Microsoft Defender for IoT",
+     "refs": [
+      "d3-endpoints",
+      "d3-saas-paas-iaas"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 50,
+     "text": "Specify security baselines for server and client endpoints",
+     "refs": [
+      "d3-endpoints"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 51,
+     "text": "Evaluate Windows Local Administrator Password Solution (Windows LAPS) solution",
+     "refs": [
+      "d3-endpoints"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g10",
+   "domain": 3,
+   "title": "Specify requirements for securing SaaS, PaaS, and IaaS services",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 52,
+     "text": "Specify security baselines for SaaS, PaaS, and IaaS services",
+     "refs": [
+      "d3-saas-paas-iaas"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 53,
+     "text": "Specify security requirements for IoT workloads",
+     "refs": [
+      "d3-saas-paas-iaas"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 54,
+     "text": "Specify security requirements for web workloads",
+     "refs": [
+      "d3-saas-paas-iaas"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 55,
+     "text": "Specify security requirements for containers",
+     "refs": [
+      "d3-saas-paas-iaas"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 56,
+     "text": "Specify security requirements for container orchestration",
+     "refs": [
+      "d3-saas-paas-iaas"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 57,
+     "text": "Evaluate solutions that include Azure AI services security",
+     "refs": [
+      "d3-saas-paas-iaas",
+      "d4-data"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g11",
+   "domain": 3,
+   "title": "Evaluate network security and Security Service Edge (SSE)",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 58,
+     "text": "Evaluate network designs to align with security requirements and best practices",
+     "refs": [
+      "d3-network-sse"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 59,
+     "text": "Evaluate solutions that use Microsoft Entra Internet Access as a secure web gateway",
+     "refs": [
+      "d3-network-sse"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 60,
+     "text": "Evaluate solutions that use Microsoft Entra Internet Access for Microsoft Services, including cross-tenant configurations",
+     "refs": [
+      "d3-network-sse"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 61,
+     "text": "Evaluate solutions that use Microsoft Entra Private Access",
+     "refs": [
+      "d3-network-sse"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g12",
+   "domain": 4,
+   "title": "Evaluate solutions for securing Microsoft 365",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 62,
+     "text": "Evaluate security posture for productivity and collaboration workloads by using metrics, including Microsoft Secure Score",
+     "refs": [
+      "d4-microsoft-365",
+      "d3-posture-management"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 63,
+     "text": "Evaluate solutions that include Microsoft Defender for Office 365 and Microsoft Defender for Cloud Apps",
+     "refs": [
+      "d4-microsoft-365"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 64,
+     "text": "Evaluate device management solutions that include Microsoft Intune",
+     "refs": [
+      "d4-microsoft-365"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 65,
+     "text": "Evaluate solutions for securing data in Microsoft 365 by using Microsoft Purview",
+     "refs": [
+      "d4-microsoft-365"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 66,
+     "text": "Evaluate data security and compliance controls in Microsoft 365 Copilot",
+     "refs": [
+      "d4-microsoft-365"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g13",
+   "domain": 4,
+   "title": "Design solutions for securing applications",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 67,
+     "text": "Evaluate the security posture of existing application portfolios",
+     "refs": [
+      "d4-applications"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 68,
+     "text": "Evaluate threats to business-critical applications by using threat modeling",
+     "refs": [
+      "d4-applications"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 69,
+     "text": "Design and implement a full lifecycle strategy for application security",
+     "refs": [
+      "d4-applications"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 70,
+     "text": "Design and implement standards and practices for securing the application development process",
+     "refs": [
+      "d4-applications"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 71,
+     "text": "Map technologies to application security requirements",
+     "refs": [
+      "d4-applications"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 72,
+     "text": "Design a solution for workload identities to authenticate and access Azure resources",
+     "refs": [
+      "d4-applications",
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 73,
+     "text": "Design a solution for API management and security",
+     "refs": [
+      "d4-applications"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 74,
+     "text": "Design solutions that secure applications by using Azure Web Application Firewall (WAF)",
+     "refs": [
+      "d4-applications"
+     ],
+     "isNew": false
+    }
+   ]
+  },
+  {
+   "id": "g14",
+   "domain": 4,
+   "title": "Design solutions for securing an organization's data",
+   "isNew": false,
+   "skills": [
+    {
+     "n": 75,
+     "text": "Evaluate solutions for data discovery and classification",
+     "refs": [
+      "d4-data"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 76,
+     "text": "Specify priorities for mitigating threats to data",
+     "refs": [
+      "d4-data"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 77,
+     "text": "Evaluate solutions for encryption of data at rest and in transit, including Azure Key Vault and infrastructure encryption",
+     "refs": [
+      "d4-data",
+      "d2-identity-access"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 78,
+     "text": "Design security for data used in AI workloads",
+     "refs": [
+      "d4-data",
+      "d3-saas-paas-iaas"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 79,
+     "text": "Design a security solution for data in Azure workloads, including Azure SQL, Azure Synapse Analytics, and Azure Cosmos DB",
+     "refs": [
+      "d4-data"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 80,
+     "text": "Design a security solution for data in Azure Storage",
+     "refs": [
+      "d4-data"
+     ],
+     "isNew": false
+    },
+    {
+     "n": 81,
+     "text": "Design a security solution that includes Microsoft Defender for Storage and Microsoft Defender for Databases",
+     "refs": [
+      "d4-data"
+     ],
+     "isNew": false
+    }
+   ]
+  }
+ ]
+}

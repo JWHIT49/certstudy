@@ -1,0 +1,125 @@
+{
+ "schema": 1,
+ "id": "sc-100",
+ "code": "SC-100",
+ "order": 80,
+ "family": "Security",
+ "title": "Microsoft Cybersecurity Architect",
+ "short": "Cybersecurity Architect Expert",
+ "vendor": "Microsoft",
+ "version": "2026.12.03",
+ "updated": "2026-12-03",
+ "accent": "#107c10",
+ "description": "Study guide, 81-skill tracker and a 60-question practice exam for the SC-100 exam (skills measured as of Oct 21, 2026), the exam for the Cybersecurity Architect Expert certification.",
+ "disclaimer": "Original study material and practice questions based on public Microsoft documentation. Not Microsoft exam content; the real exam may differ.",
+ "domains": [
+  {
+   "id": 1,
+   "name": "Design solutions that align with security best practices and priorities",
+   "short": "Best practices & priorities",
+   "weight": "20-25%"
+  },
+  {
+   "id": 2,
+   "name": "Design security operations, identity, and compliance capabilities",
+   "short": "SecOps, identity & compliance",
+   "weight": "25-30%"
+  },
+  {
+   "id": 3,
+   "name": "Design security solutions for infrastructure",
+   "short": "Infrastructure",
+   "weight": "25-30%"
+  },
+  {
+   "id": 4,
+   "name": "Design security solutions for applications and data",
+   "short": "Applications & data",
+   "weight": "20-25%"
+  }
+ ],
+ "examInfo": [
+  {
+   "label": "Passing score",
+   "value": "700 on a scale of 1 to 1,000 (a scaled score, not a percentage)"
+  },
+  {
+   "label": "Questions",
+   "value": "Not published for this exam; Microsoft says most exams have 40-60"
+  },
+  {
+   "label": "Time",
+   "value": "100 minutes (120 minutes seat time), or 120 minutes (140 seat time) if the exam may contain labs; your registration shows which applies"
+  },
+  {
+   "label": "Languages",
+   "value": "English, Japanese, Chinese (Simplified), Korean, German, French, Spanish, Portuguese (Brazil), Chinese (Traditional), Italian"
+  },
+  {
+   "label": "Delivery",
+   "value": "Pearson VUE"
+  },
+  {
+   "label": "Certification prerequisite",
+   "value": "The certification also needs one of: Identity and Access Administrator Associate, Security Operations Analyst Associate, or Cloud and AI Security Engineer Associate"
+  },
+  {
+   "label": "Retakes",
+   "value": "24 hours after the first fail, then 14 days; at most 5 attempts in 12 months"
+  },
+  {
+   "label": "Renewal",
+   "value": "Free, open-book assessment on Microsoft Learn; the window opens 6 months before expiry"
+  },
+  {
+   "label": "Microsoft Learn",
+   "value": "Opens in a split screen on associate and expert exams (per Microsoft policy); no extra time"
+  }
+ ],
+ "links": [
+  {
+   "title": "Official SC-100 study guide",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-100"
+  },
+  {
+   "title": "Exam page",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/exams/sc-100/"
+  },
+  {
+   "title": "Certification page",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/cybersecurity-architect-expert/"
+  },
+  {
+   "title": "Course SC-100T00-A: Microsoft Cybersecurity Architect",
+   "url": "https://learn.microsoft.com/en-us/training/courses/sc-100t00"
+  },
+  {
+   "title": "Official practice assessment (AI Skills Navigator)",
+   "url": "https://aka.ms/SC100-PA"
+  },
+  {
+   "title": "Exam sandbox",
+   "url": "https://aka.ms/examdemo"
+  }
+ ],
+ "guides": [
+  {
+   "id": "study-guide",
+   "title": "Study Guide",
+   "file": "guide.json"
+  }
+ ],
+ "skills": {
+  "file": "skills.json"
+ },
+ "exams": [
+  {
+   "id": "practice-1",
+   "title": "Practice Exam 1",
+   "file": "exams/practice-1.json",
+   "minutes": 120,
+   "questions": 60,
+   "description": "60 original questions weighted to the SC-100 skills measured, including two case studies."
+  }
+ ]
+}

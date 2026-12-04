@@ -1,0 +1,1344 @@
+{
+ "schema": 1,
+ "id": "practice-1",
+ "title": "Practice Exam 1",
+ "description": "60 original questions weighted to the current SC-100 skills measured (study guide updated 2026-10-21), including two case studies.",
+ "minutes": 120,
+ "scoring": "Each question is worth 1 point; multi-part questions are all-or-nothing.",
+ "bands": [
+  {
+   "min": 0.8,
+   "label": "Strong",
+   "text": "You know the material and the traps. Review every miss, re-take in a few days, then book the exam."
+  },
+  {
+   "min": 0.7,
+   "label": "Close",
+   "text": "Gaps in specific areas. Re-read the sections listed below and redo the matching design exercises."
+  },
+  {
+   "min": 0,
+   "label": "Not ready yet",
+   "text": "Follow the study plan and focus on your lowest domain scores first."
+  }
+ ],
+ "caseStudies": [
+  {
+   "id": "case-a",
+   "title": "Northwind Health Partners",
+   "html": "<h3>Overview</h3>\r\n<p>Northwind Health Partners is a regional healthcare network in the United States with nine hospitals, 140 outpatient clinics and about 21,000 employees. Last quarter a peer health system lost its electronic health record (EHR) platform to ransomware. Northwind's board has asked the CISO to show, before an external compliance audit in six months, that Northwind can recover from a similar attack, that its security operations center (SOC) can see across every platform the company runs, and that administrative access is tightly controlled. The EHR integration servers will stay on-premises for the foreseeable future.</p>\r\n\r\n<h3>Current environment</h3>\r\n<table>\r\n<thead><tr><th>Area</th><th>Current state</th></tr></thead>\r\n<tbody>\r\n<tr><td>Identity</td><td>One Active Directory Domain Services (AD DS) forest with a single domain at the Windows Server 2012 R2 domain functional level. Six domain controllers: four run Windows Server 2019 and two run Windows Server 2016. Microsoft Entra Connect Sync uses password hash synchronization. 18,500 Windows 11 laptops are Microsoft Entra hybrid joined and managed with Microsoft Intune. 400 member servers (Windows Server 2019 and 2022) are joined to AD DS only.</td></tr>\r\n<tr><td>Microsoft 365</td><td>Microsoft 365 E5 for all employees. The endpoint team uses Microsoft Defender XDR in the Microsoft Defender portal.</td></tr>\r\n<tr><td>On-premises</td><td>VMware vSphere hosts 420 Windows and Linux VMs, including the EHR integration servers. A site-to-site VPN and an ExpressRoute circuit connect the data center to Azure.</td></tr>\r\n<tr><td>Azure</td><td>Hub-and-spoke network in East US 2. SQL Server on Azure VMs hosts the data warehouse. Azure SQL Database and Azure App Service host the patient portal.</td></tr>\r\n<tr><td>AWS</td><td>Three AWS accounts inherited from an acquired imaging company. EC2 instances run the imaging archive. An S3 bucket named <code>nwh-log-archive</code> already receives AWS CloudTrail logs, Amazon GuardDuty findings and VPC Flow Logs from all three accounts.</td></tr>\r\n<tr><td>Security operations</td><td>An on-premises third-party SIEM with 30-day retention and no AWS data; its contract ends in eight months. Analysts work weekdays from 8 a.m. to 6 p.m. A Microsoft Sentinel workspace exists but has no data connectors.</td></tr>\r\n</tbody>\r\n</table>\r\n\r\n<p>Backups of on-premises and Azure workloads use one Recovery Services vault.</p>\r\n<table>\r\n<thead><tr><th>Workload</th><th>Protected by</th><th>Vault, subscription and owner</th></tr></thead>\r\n<tbody>\r\n<tr><td>On-premises VMware VMs and SQL Server</td><td>Microsoft Azure Backup Server (MABS)</td><td rowspan=\"2\"><code>rsv-nwh-eus2</code> in East US 2, in subscription <code>sub-infra-backup</code>, owned by Infrastructure Operations</td></tr>\r\n<tr><td>Azure VMs and SQL Server on Azure VMs</td><td>Azure Backup</td></tr>\r\n</tbody>\r\n</table>\r\n<p>The Security Engineering team administers a separate subscription, <code>sub-security</code>, in the same Microsoft Entra tenant. Infrastructure Operations has no role assignments in it.</p>\r\n\r\n<p>Administrators reach servers today through a VPN appliance.</p>\r\n<table>\r\n<thead><tr><th>Group</th><th>People</th><th>Reaches over the VPN</th></tr></thead>\r\n<tbody>\r\n<tr><td>Domain administrators</td><td>6</td><td>Domain controller subnet 10.20.1.0/24 (RDP)</td></tr>\r\n<tr><td>Infrastructure operations</td><td>28</td><td>Application server subnet 10.20.3.0/24 (RDP and SSH)</td></tr>\r\n<tr><td>EHR vendor engineers</td><td>4</td><td>Application server subnet 10.20.3.0/24 (RDP)</td></tr>\r\n</tbody>\r\n</table>\r\n\r\n<h3>Requirements</h3>\r\n<ol>\r\n<li>Backups must survive the compromise of a single backup administrator account. That administrator must not be able, alone, to reduce the retention of a backup policy, to stop protection and delete data, or to delete the on-premises backup containers. These operations must still be possible after Security Engineering approves them.</li>\r\n<li>Exchange Online and SharePoint Online audit records generated by the 650 staff in Health Information Management (HIM) must be retained for seven years and stay searchable in the Microsoft Purview portal. Keep licensing costs as low as possible.</li>\r\n<li>The SOC must analyze AWS GuardDuty findings, VPC Flow Logs and CloudTrail events in Microsoft Sentinel. Reuse the existing log archive bucket and keep administrative effort to a minimum.</li>\r\n<li>The local administrator account passwords on the 400 member servers and the 18,500 laptops, and the Directory Services Restore Mode (DSRM) passwords on the six domain controllers, must be unique per machine, rotated automatically, stored encrypted and readable only by named support groups. Today the built-in local administrator account on the member servers uses one shared password. Use a capability that is built into Windows.</li>\r\n<li>Replace the VPN appliance for administrators, who use Intune-managed Windows 11 laptops (Northwind issues managed laptops to the vendor engineers too). Domain administrators must reach only the domain controller subnet and must use phishing-resistant multifactor authentication (MFA) with a compliant device. Infrastructure operations and the EHR vendor engineers must reach only the application server subnet, with MFA and a compliant device. Vendor engineers must have no route to any other subnet. No inbound firewall rule may be opened.</li>\r\n<li>Security updates for Windows and Linux servers on-premises, in Azure and in AWS must be assessed and deployed on maintenance schedules from one service, without new infrastructure.</li>\r\n<li>Auditors want a continuously updated view of how Azure and AWS resources align with a regulatory standard, with downloadable reports.</li>\r\n<li>Reduce credential-phishing email that impersonates the EHR vendor and reaches clinicians.</li>\r\n</ol>\r\n\r\n<h3>Constraints and notes</h3>\r\n<ul>\r\n<li>EHR-related servers are under a change freeze from December 1 to January 5.</li>\r\n<li>The research network, about 300 users, is out of scope for the audit.</li>\r\n<li>Azure and AWS address ranges do not overlap with the on-premises ranges.</li>\r\n<li>All Northwind Azure subscriptions are in one Microsoft Entra tenant, and new Azure resources are deployed to East US 2.</li>\r\n</ul>\r\n"
+  },
+  {
+   "id": "case-b",
+   "title": "Tailwind Traders",
+   "html": "<h3>Overview</h3>\r\n<p>Tailwind Traders sells home-improvement products through 300 stores and a fast-growing online store. About 6,500 people work for the company, including 1,800 corporate employees. Twelve in-house product teams build the online store, which runs in Azure; the code lives in GitHub Enterprise Cloud. Tailwind launched an AI shopping assistant this year, is starting a Microsoft 365 Copilot pilot with 300 corporate users, and plans several AI agents to automate order and supplier work. The security team must govern these changes without slowing the product teams down.</p>\r\n\r\n<h3>Current environment</h3>\r\n<table>\r\n<thead><tr><th>Area</th><th>Current state</th></tr></thead>\r\n<tbody>\r\n<tr><td>Storefront and APIs</td><td>Microservices on Azure Kubernetes Service (AKS) behind Azure Front Door with Azure Web Application Firewall. Partner APIs are published through Azure API Management.</td></tr>\r\n<tr><td>Data</td><td>Azure SQL Database (orders and loyalty), Azure Cosmos DB for NoSQL (catalog and cart), Azure Blob Storage (product images and customer return photos) and an Azure AI Search index of product knowledge.</td></tr>\r\n<tr><td>AI shopping assistant</td><td>An Azure OpenAI chat model deployment that uses the Microsoft default guardrail. For each question, the assistant retrieves supplier-provided product PDFs and customer reviews from Azure AI Search and adds them to the prompt.</td></tr>\r\n<tr><td>Source and delivery</td><td>GitHub Enterprise Cloud with 40 repositories. GitHub Actions deploys to Azure with a service principal client secret stored as a GitHub repository secret. GitHub environments: <code>staging</code> and <code>production</code>; <code>production</code> requires approval by two release managers.</td></tr>\r\n<tr><td>Microsoft 365</td><td>Microsoft 365 E5 for the 1,800 corporate users and Microsoft 365 F3 for store associates. SharePoint Online hosts merchandising, pricing and supplier-negotiation sites. Copilot licenses are assigned to the 300 pilot users.</td></tr>\r\n<tr><td>Partners</td><td>40 supplier and distributor organizations use a partner portal and the partner APIs. The three largest partners use Microsoft Entra ID; the others use other identity providers.</td></tr>\r\n</tbody>\r\n</table>\r\n\r\n<p>The Azure management group hierarchy follows the Azure landing zone reference architecture. Policies are assigned only at the Tailwind and Landing Zones management groups.</p>\r\n<table>\r\n<thead><tr><th>Management group</th><th>Contains</th></tr></thead>\r\n<tbody>\r\n<tr><td>Tailwind (intermediate root)</td><td>Platform, Landing Zones, Sandbox, Decommissioned</td></tr>\r\n<tr><td>Landing Zones</td><td>Corp, Online</td></tr>\r\n<tr><td>Online</td><td>Subscriptions for the storefront, the marketing site and checkout (<code>checkout-eus2</code> and <code>checkout-weu</code>)</td></tr>\r\n<tr><td>Corp</td><td>14 internal application subscriptions</td></tr>\r\n</tbody>\r\n</table>\r\n\r\n<p>Tailwind has registered three agents in Microsoft Entra Agent ID. It owns Microsoft Agent 365 licenses for the pilot, and Microsoft Entra ID Protection is available through Microsoft 365 E5.</p>\r\n<table>\r\n<thead><tr><th>Agent</th><th>Access to Microsoft Entra-protected resources</th></tr></thead>\r\n<tbody>\r\n<tr><td>Order Assist</td><td>Acts for the signed-in store manager and reads SharePoint with that manager's permissions</td></tr>\r\n<tr><td>Inventory Reconciler</td><td>Runs every night without a user, with its own agent identity created from the blueprint <code>tt-ops</code></td></tr>\r\n<tr><td>Support Mailbox</td><td>Uses its own agent user account, which has a mailbox</td></tr>\r\n</tbody>\r\n</table>\r\n\r\n<h3>Requirements</h3>\r\n<ol>\r\n<li>PCI DSS applies only to the two checkout subscriptions today, and Tailwind adds one checkout subscription for each new region through subscription vending. Apply the PCI DSS policy initiative to checkout subscriptions only, including future ones, with the least ongoing administration. Other workloads must not be affected.</li>\r\n<li>The three Microsoft Entra partners access the partner portal as B2B guests. Their users must satisfy MFA but must not be prompted a second time when they already completed MFA in their own tenant.</li>\r\n<li>The shopping assistant must not follow instructions that attackers hide in supplier PDFs or customer reviews. Block such content before the model processes it.</li>\r\n<li>GitHub Actions workflows must sign in to Azure without any stored secret. Only jobs that run against the <code>production</code> environment, after the release managers approve, may obtain tokens for the production resource group. The deployment identity is an app registration named <code>tt-deploy-prod</code>.</li>\r\n<li>Before the Copilot pilot expands, the supplier-negotiations SharePoint site must stay out of Copilot responses and organization-wide search until its owners finish a permission review in eight weeks. The site is shared with Everyone except external users, its files carry no sensitivity labels, and everyone who uses it today must keep access.</li>\r\n<li>Block any agent that Microsoft Entra ID Protection rates at high agent risk from reaching any resource protected by Microsoft Entra ID, including agents that teams register later, whether the agent signs in with its own agent identity or through an agent user account.</li>\r\n<li>Customer return photos uploaded to Blob Storage must be scanned for malware before staff open them.</li>\r\n<li>Limit bot traffic against the login and checkout pages at the edge.</li>\r\n</ol>\r\n\r\n<h3>Constraints and notes</h3>\r\n<ul>\r\n<li>Card entry is hosted by the payment processor and Tailwind systems store tokens only, but the checkout subscriptions remain in PCI DSS scope.</li>\r\n<li>Customer data for EU shoppers stays in West Europe.</li>\r\n<li>Tailwind stopped using Azure DevOps two years ago; all pipelines run in GitHub Actions.</li>\r\n<li>A penetration test of the storefront is scheduled for February.</li>\r\n</ul>\r\n"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "single",
+   "domain": 1,
+   "skill": 1,
+   "section": "d1-resiliency-ransomware",
+   "stem": "Wingtip Toys runs workloads in Azure and AWS, and it also has on-premises devices and Microsoft Entra identities. Defender CSPM is enabled on its subscriptions. The CISO wants attack paths, posture recommendations and incident triage to rank the assets the business cannot lose first. Business owners must be able to add their own crown-jewel assets by writing a query, and the same classification must be available in Microsoft Defender for Cloud. What should you configure?",
+   "options": [
+    "Custom critical asset classifications in Microsoft Security Exposure Management",
+    "Attack path analysis in Microsoft Defender for Cloud",
+    "An Azure Policy initiative that requires a Criticality tag on every resource",
+    "Microsoft Secure Score recommendations grouped by product"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "<b>Critical asset management</b> in Microsoft Security Exposure Management classifies devices, identities and cloud resources in Azure, AWS and GCP. Assets can be identified automatically, by a custom query or manually, the resulting criticality appears in the device inventory, advanced hunting and attack paths, and the rules sync in both directions with Defender for Cloud when Defender CSPM is enabled (documented in the Defender for Cloud critical assets protection article). <b>Attack path analysis</b> finds exploitable routes from an entry point to critical targets and, once assets are classified as critical, shows the paths that lead to them; it doesn't let business owners define crown-jewel assets by query. A tag policy governs Azure resources, so on-premises devices, identities and AWS resources would stay unclassified. Secure Score measures configuration posture, not how important an asset is to the business.",
+   "ref": "https://learn.microsoft.com/en-us/security-exposure-management/critical-asset-management"
+  },
+  {
+   "id": "q002",
+   "type": "single",
+   "domain": 1,
+   "skill": 5,
+   "section": "d1-mcra-mcsb-zero-trust",
+   "stem": "Litware's security team must publish a checklist of cloud security controls for its Azure landing zones. Each item has to state the risk it mitigates and carry a criticality rating (must have, should have or nice to have), and each item has to map to PCI-DSS v4 and to ISO 27001:2022. Which Microsoft resource should the checklist be based on?",
+   "options": [
+    "Microsoft cloud security benchmark v1",
+    "Microsoft Cybersecurity Reference Architectures (MCRA)",
+    "The report produced by the Zero Trust Assessment",
+    "Microsoft cloud security benchmark v2"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The <b>MCSB v2</b> controls each state a risk to mitigate and a criticality level (<code>Must have</code>, <code>Should have</code> or <code>Nice to have</code>), and they map to NIST SP 800-53 Rev. 5, PCI-DSS v4, CIS Controls v8.1, NIST CSF v2.0, ISO 27001:2022 and SOC 2. <b>MCSB v1</b> is described with CIS Controls v8 and v7.1, PCI-DSS v3.2.1 and NIST SP 800-53 r4 mappings and has no risk-to-mitigate field, no criticality rating and no ISO 27001:2022 mapping, so it can't produce the required format. The <b>MCRA</b> is a set of capability and architecture diagrams, not a control catalog. The <b>Zero Trust Assessment</b> checks a tenant's configuration and reports findings; it doesn't define rated controls with framework mappings.",
+   "ref": "https://learn.microsoft.com/en-us/security/benchmark/azure/overview"
+  },
+  {
+   "id": "q003",
+   "type": "single",
+   "domain": 1,
+   "skill": 9,
+   "section": "d1-caf-waf-governance",
+   "stem": "Woodgrove Bank has deployed Azure landing zones and will build a customer-support assistant on Microsoft Foundry. The assistant accepts requests directly from the public internet and needs no private connectivity to the corporate network. The CISO wants AI-specific guardrails, such as limiting which model deployments teams can create, and the platform team wants to avoid a parallel governance model. What should the platform team do?",
+   "options": [
+    "Create an AI management group under Platform, move every AI subscription into it, and assign the AI policies and role assignments there so that the guardrails apply only to AI workloads.",
+    "Place the workload's subscription in the Online management group and assign policy definitions for the approved AI services through the existing hierarchy.",
+    "Place the workload's subscription in the Corp management group, because Foundry resources have to be reached through private endpoints that the hub network provides.",
+    "Deploy a second platform landing zone in the tenant for AI workloads, with its own connectivity and identity subscriptions."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The CAF guidance for AI says that AI workloads follow the same landing zone principles as any other workload: organizations <b>generally don't need AI-specific management groups</b>, and the platform team extends the existing governance baseline with Azure Policy definitions for the AI services it approves, assigned through the existing hierarchy so that the workload inherits them. An internet-facing workload with no corporate connectivity belongs under <code>Online</code>; <code>Corp</code> is for workloads that need the hub or hybrid connectivity, and nothing in the scenario requires it. A dedicated AI management group or a second platform landing zone creates exactly the parallel governance model the platform team wants to avoid, and most organizations need only one platform landing zone per Microsoft Entra tenant.",
+   "ref": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai/ready"
+  },
+  {
+   "id": "q004",
+   "type": "single",
+   "domain": 2,
+   "skill": 14,
+   "section": "d2-security-operations",
+   "stem": "Fabrikam has one Microsoft Entra tenant with Microsoft Defender XDR and three Microsoft Sentinel workspaces: <code>law-global</code> for the global SOC, plus <code>law-eu</code> and <code>law-us</code>, which regional SOCs run autonomously because of data residency rules. The global SOC needs one incident queue in the Microsoft Defender portal that correlates Defender XDR alerts with alerts from <code>law-global</code>. The regional workspaces must keep working independently, and their incidents must not contain data from other workspaces. What should you do?",
+   "options": [
+    "Connect the Microsoft Defender XDR data connector to all three workspaces.",
+    "Merge the two regional workspaces into <code>law-global</code> and give the regional SOCs resource-context access.",
+    "Onboard all three workspaces to the Defender portal and select <code>law-global</code> as the primary workspace.",
+    "Set up Microsoft Defender multitenant management and add each workspace as a separate tenant."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "The Defender portal supports <b>one primary workspace and any number of secondary workspaces</b> per tenant. Alerts from the primary workspace are correlated with Defender XDR data in one queue, while secondary workspaces keep incident creation and correlation separate, so their incidents contain no data from other workspaces or from Defender XDR. The Defender XDR connector, alerts and incidents attach to the primary workspace only, so connecting it to all three workspaces is not possible. Merging the regional workspaces breaks the residency rules, and multitenant management is meant for several tenants, not for several workspaces in one tenant.",
+   "ref": "https://learn.microsoft.com/en-us/azure/sentinel/workspaces-defender-portal"
+  },
+  {
+   "id": "q005",
+   "type": "single",
+   "domain": 2,
+   "skill": 20,
+   "section": "d2-identity-access",
+   "stem": "Fabrikam's Sales Assistant agent signs users in and calls Microsoft Graph on their behalf by using the on-behalf-of flow. Security wants these calls to require the built-in Phishing-resistant MFA authentication strength. An administrator created a Conditional Access policy that targets <b>All agent identities</b>, but the sign-in logs show that the policy never applied to the agent's Graph calls. What should you do?",
+   "options": [
+    "Switch the policy to target the agent identity blueprint so that it covers every child agent identity.",
+    "Create a policy for the agent's user account, because the on-behalf-of flow uses that account.",
+    "Target the policy at the users, or groups of users, who sign in to the agent.",
+    "Add the Agent risk condition so that the policy also evaluates the agent's on-behalf-of requests."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "In the on-behalf-of flow the access token's subject is the signed-in <b>user</b>, and Conditional Access evaluates the subject of the token, so only a policy assigned to that user (directly or through a group) applies. A policy on agent identities or on the blueprint covers only tokens whose subject is an agent identity, such as autonomous app-only access. The agent's user account is a separate subject that is used only when the agent signs in as that account. ID Protection attributes risk in on-behalf-of flows to the user, so an agent risk condition would not help either. Policies that target agent identities can only block access, so the authentication-strength requirement has to sit on a user-targeted policy.",
+   "ref": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id"
+  },
+  {
+   "id": "q006",
+   "type": "single",
+   "domain": 2,
+   "skill": 28,
+   "section": "d2-privileged-access",
+   "stem": "Contoso's help desk holds the Helpdesk Administrator role at tenant scope, and several Global Administrators exist. The accounts of the CEO and CFO, and the security group that protects board documents, must be changeable only by a small executive-support team. Tenant-level administrators must no longer be able to reset those passwords or change those objects, and you cannot remove the existing tenant-level role assignments. What should you recommend?",
+   "options": [
+    "Add the objects to a restricted management administrative unit and assign the executive-support team roles scoped to that unit.",
+    "Add the objects to a standard administrative unit and assign the executive-support team the Helpdesk Administrator role at that unit's scope.",
+    "Create a role-assignable group for the executive-support team and manage its membership by using Privileged Identity Management (PIM) for Groups.",
+    "Require phishing-resistant MFA through protected actions for every administrator who modifies user accounts or groups."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A <b>restricted management administrative unit</b> blocks changes to its users, devices and security groups by every administrator who lacks an explicit role assignment at the unit's scope, including tenant-scoped Helpdesk Administrators and Global Administrators, so no existing assignment has to be removed. A standard administrative unit only adds a narrower scope for the administrators assigned to it; the help desk's tenant-wide assignment still covers the same objects. A role-assignable group controls who can obtain an Entra role, not who can modify user accounts or groups. Protected actions add Conditional Access requirements to a limited set of permissions, such as Conditional Access policy management and cross-tenant access settings, and they do not stop tenant-level administrators from changing these objects.",
+   "ref": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/admin-units-restricted-management"
+  },
+  {
+   "id": "q007",
+   "type": "single",
+   "domain": 2,
+   "skill": 38,
+   "section": "d2-regulatory-compliance",
+   "stem": "Litware has Azure subscriptions and an AWS account connected to Microsoft Defender for Cloud. Security wants one internal standard, \"Litware baseline\", with checks such as \"storage services must block public network access\". The checks must run against resources in both clouds, appear on the Regulatory compliance dashboard next to the built-in standards, and not depend on manual evidence collection. What should you recommend?",
+   "options": [
+    "Assign the Microsoft cloud security benchmark v2 (Preview) standard to the Azure subscriptions and to the AWS account.",
+    "Enable the Defender CSPM plan, write KQL custom recommendations, and add them to a custom standard.",
+    "Write a custom Azure Policy initiative, set <code>\"ASC\": \"true\"</code> in its metadata, and onboard it as a custom standard.",
+    "Build a custom assessment in Microsoft Purview Compliance Manager and test each improvement action manually."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "<b>KQL custom recommendations</b> are the only option that lets Litware define its own checks, evaluate them automatically on both Azure and AWS resources, and list them on the Regulatory compliance dashboard. They require the <b>Defender CSPM</b> plan and are grouped in a custom standard. A custom Azure Policy initiative onboarded with the <code>ASC</code> flag is a legacy route that covers Azure subscriptions only, so the AWS account would go unassessed. The MCSB v2 standard is built-in content and can't hold Litware's own checks. A Compliance Manager assessment is managed in Purview rather than on the Defender dashboard, and the option relies on manual testing, which the requirements exclude.",
+   "ref": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/create-custom-recommendations"
+  },
+  {
+   "id": "q008",
+   "type": "single",
+   "domain": 3,
+   "skill": 39,
+   "section": "d3-posture-management",
+   "stem": "Humongous Insurance protects Azure, AWS and GCP with the Defender CSPM plan, and its SOC works in the Microsoft Defender portal. The CISO objects that the current secure score counts every unhealthy resource in a control the same way, so a finding on an unused test VM weighs as much as a finding in the same control on an internet-exposed database that holds customer data. The CISO wants a cloud posture score that reflects exposure and business criticality. What should you recommend?",
+   "options": [
+    "Keep the classic secure score and work first on the controls that have the highest maximum score.",
+    "Use Microsoft Secure Score, which measures Microsoft 365 identity, app and device configuration.",
+    "Create governance rules with a grace period for the test subscriptions so that their findings stop lowering the score.",
+    "Track the risk-based Cloud Secure Score in the Defender portal."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The <b>Cloud Secure Score (risk-based)</b> in the Defender portal combines recommendation risk levels with asset risk factors, such as internet exposure and data sensitivity, and with asset criticality, so the exposed customer database moves it far more than a test VM. The classic score gives each control a fixed maximum and counts every resource in a control equally, so working the controls with the highest maximum doesn't reflect exposure or criticality. Microsoft Secure Score measures Microsoft 365 identities, apps and devices, not cloud resource posture. A governance-rule grace period only keeps resources out of the score until they are overdue; it doesn't weight anything by risk.",
+   "ref": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/secure-score-security-controls?pivots=defender-portal"
+  },
+  {
+   "id": "q009",
+   "type": "single",
+   "domain": 3,
+   "skill": 49,
+   "section": "d3-endpoints",
+   "stem": "VanArsdel operates 14 factories. At each factory, Microsoft Defender for IoT OT network sensors (physical appliances on mirrored SPAN ports) will monitor PLCs and HMIs, and the security team wants every alert available in Azure. The OT networks have no direct internet access: the only route out is the forward proxy that each factory already runs in its industrial DMZ, and several sensors per factory must share it. No ExpressRoute circuit or VPN connects the factories to Azure. Which sensor connection method should you recommend?",
+   "options": [
+    "Direct connections, with each sensor connecting to Defender for IoT over the internet",
+    "Proxy connections with an Azure proxy hosted in an Azure virtual network",
+    "Proxy connections with proxy chaining through the existing factory proxies",
+    "Multicloud connections over a site-to-site VPN"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "<b>Proxy chaining</b> is the documented method when a sensor needs a proxy to leave the OT network or when several sensors should share one egress point; the customer owns and supports those third-party proxies, a documented caveat that doesn't change the choice here. <b>Direct connections</b> require the sensor to reach Azure itself over the internet or ExpressRoute, which the factories do not allow. An <b>Azure proxy</b> runs in an Azure virtual network and is reached over a VPN or ExpressRoute, and neither exists here. <b>Multicloud connections</b> are meant for sensors hosted in other public clouds, not for factory networks. Every method encrypts traffic with TLS 1.2 and AES-256, so encryption does not separate them.",
+   "ref": "https://learn.microsoft.com/en-us/azure/defender-for-iot/organizations/architecture-connections"
+  },
+  {
+   "id": "q010",
+   "type": "single",
+   "domain": 3,
+   "skill": 57,
+   "section": "d3-saas-paas-iaas",
+   "stem": "Wingtip Toys runs a chat app that calls a model deployment in a Microsoft Foundry resource, and the developers authenticate with the resource's API keys. Compliance now requires that every call is attributable to a calling identity and that a leaked key can't be used against the resource. The rule must also cover AI resources that teams create later. What should you recommend?",
+   "options": [
+    "Require key access to be disabled through Azure Policy, and move the apps to managed identities with Microsoft Entra authentication.",
+    "Rotate the resource's API keys on a schedule and keep the current keys in Azure Key Vault for the apps to read.",
+    "Assign the Foundry User role to each app's managed identity and leave key access enabled as a fallback for older clients.",
+    "Set public network access to Disabled and require a private endpoint for every caller of the resource."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A key is a shared secret that grants full access without role checks and says nothing about who called. The only way to make a leaked key useless and every call attributable is to turn <b>local authentication off</b> (<code>disableLocalAuth</code>, which the Azure Policy definition for key access enforces at subscription or resource group scope) and authenticate with Microsoft Entra ID. Rotating keys leaves a shared secret in use. A role assignment governs only Entra-authenticated calls, so leaving key access enabled keeps an unrestricted path open. A private endpoint changes where callers connect from, not how they authenticate, so anyone holding a key inside the network stays anonymous. Allow for propagation: the change can take up to several hours.",
+   "ref": "https://learn.microsoft.com/en-us/azure/ai-services/disable-local-auth"
+  },
+  {
+   "id": "q011",
+   "type": "single",
+   "domain": 3,
+   "skill": 60,
+   "section": "d3-network-sse",
+   "stem": "Contoso issues Windows, macOS and Android devices, and 12 small branch offices reach the internet through local routers that have unmanaged devices behind them. After an employee moved files by signing in to a personal Microsoft account and to an unknown tenant from the corporate network, the security team requires that sign-ins from Contoso devices and networks be allowed only to Contoso and one partner tenant, Fabrikam. The solution must cover every platform and the branch networks, and Contoso will not deploy a corporate proxy. What should you recommend?",
+   "options": [
+    "Create a Conditional Access policy for all resources that requires the compliant network check, and deploy the Global Secure Access client to every device.",
+    "Create a tenant restrictions v2 policy that blocks all external tenants except Fabrikam, and turn on universal tenant restrictions in Global Secure Access.",
+    "Create a tenant restrictions v2 policy that blocks all external tenants except Fabrikam, and enforce it on the devices by using Windows Group Policy.",
+    "Block outbound B2B collaboration and B2B direct connect for every external organization except Fabrikam in cross-tenant access settings."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "<b>Universal tenant restrictions</b> make Global Secure Access tag Microsoft Entra traffic with the tenant restrictions v2 (TRv2) policy for any device that runs the client or sits behind a remote network, whatever the operating system, browser or form factor, so no proxy is needed. The default policy blocks external tenants, including personal Microsoft accounts, and a partner policy allows Fabrikam. This needs the Microsoft traffic profile enabled with the Microsoft Entra ID destinations set to forward, plus the clients and the branch routers (as remote networks) connected. Enforcing TRv2 through Group Policy covers only corporate-owned Windows devices, so macOS, Android and the unmanaged branch devices stay open. The compliant network check protects Contoso's own resources, cannot be satisfied by another tenant's users, and does nothing to stop a sign-in to another tenant. Outbound cross-tenant settings govern what Contoso identities can do as B2B users in other organizations, not whether users can sign in elsewhere with external accounts.",
+   "ref": "https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-universal-tenant-restrictions"
+  },
+  {
+   "id": "q012",
+   "type": "single",
+   "domain": 4,
+   "skill": 64,
+   "section": "d4-microsoft-365",
+   "stem": "Litware requires that only Intune-compliant devices can reach Exchange Online and SharePoint Online. A Microsoft Entra Conditional Access policy that targets all users uses the grant control <b>Require device to be marked as compliant</b>. Compliance policies are assigned only to the Windows 11 and iOS/iPadOS device groups. During testing, a newly enrolled Android Enterprise device that does not receive any compliance policy still opens Exchange Online. What should you change?",
+   "options": [
+    "Reduce the <b>Compliance status validity period</b> from 30 days to one day.",
+    "Add the <b>Retire</b> action for noncompliance to the existing compliance policies.",
+    "Replace the grant control with <b>Require approved client app</b> for both Microsoft 365 services.",
+    "Set <b>Mark devices with no compliance policy assigned as</b> to <b>Not compliant</b>."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "Devices that have no compliance policy assigned are judged by the tenant-wide setting <b>Mark devices with no compliance policy assigned as</b>, which defaults to <b>Compliant</b>. Setting it to <b>Not compliant</b> makes the compliance grant control fail for such a device until a policy is assigned. The validity period only makes a device noncompliant when it stops reporting on policies it received, so it does nothing for a device with no policy. Noncompliance actions such as <code>Retire</code> run only after a policy evaluates a device as noncompliant, and this device has no policy to evaluate. <a href=\"https://learn.microsoft.com/en-us/entra/identity/conditional-access/migrate-approved-client-app\"><b>Require approved client app</b></a> checks the app rather than the device, and that grant control has been read-only since June 30, 2026, so it cannot be added to new or edited policies.",
+   "ref": "https://learn.microsoft.com/en-us/intune/device-security/compliance/overview"
+  },
+  {
+   "id": "q013",
+   "type": "single",
+   "domain": 4,
+   "skill": 74,
+   "section": "d4-applications",
+   "stem": "Contoso sells subscriptions to customers in North America, Europe and Asia. The storefront runs on Azure App Service in two regions. Contoso must block OWASP Top 10 attacks and malicious bots as close to the client as possible, use Microsoft-managed rule sets, and keep attackers from reaching the App Service apps without passing through the WAF. What should you recommend?",
+   "options": [
+    "Azure Front Door Standard with a WAF policy in Prevention mode that uses the Default Rule Set and Bot Manager, with origins locked down to Front Door.",
+    "Azure Front Door Premium with a WAF policy in Prevention mode that uses the Default Rule Set and Bot Manager, with origins locked down to Front Door.",
+    "An Application Gateway WAF_v2 in Prevention mode in each region, with Azure Traffic Manager choosing the region and access restrictions that allow only the two gateways.",
+    "Azure Front Door Standard with a WAF policy in Prevention mode made of custom rules for OWASP Top 10 patterns and known bot user agents, with origins locked down to Front Door."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Managed rule sets (the Default Rule Set and Bot Manager) are available only on Front Door <b>Premium</b>; Standard supports custom rules only, so a Standard policy can't use Microsoft-managed rules, and hand-written custom rules are not managed rule sets. Front Door inspects requests at the global edge, close to the client, whereas an Application Gateway WAF inspects only inside the region where it is deployed, however Traffic Manager steers clients. Every option already locks the origins down, so the decision rests on the Front Door tier and on where inspection happens.",
+   "ref": "https://learn.microsoft.com/en-us/azure/web-application-firewall/afds/afds-overview"
+  },
+  {
+   "id": "q014",
+   "type": "single",
+   "domain": 4,
+   "skill": 77,
+   "section": "d4-data",
+   "stem": "Fabrikam is deploying 120 new Windows virtual machines for an analytics platform. Security requires that the OS and data disks use keys that Fabrikam controls in an Azure Key Vault Premium vault, that temp disks and host caches are encrypted as well, that data moving from the host to Azure Storage stays encrypted, and that the solution does not consume guest CPU. What should you recommend?",
+   "options": [
+    "Azure Disk Encryption with a key encryption key stored in the vault",
+    "Disk server-side encryption with customer-managed keys through a disk encryption set",
+    "Confidential disk encryption on the OS disk of each virtual machine",
+    "Encryption at host with a disk encryption set that references the vault key"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "<b>Encryption at host</b> extends disk server-side encryption so that temp disks, caches and the flow to storage are encrypted, supports customer-managed keys through a disk encryption set, and doesn't use the VM's CPU. <b>Azure Disk Encryption</b> runs BitLocker or DM-Crypt inside the guest, so it consumes VM CPU, and it is scheduled for retirement on September 15, 2028. Server-side encryption with a disk encryption set meets the key requirement but leaves temp disks and caches unencrypted. <b>Confidential disk encryption</b> covers only the OS disk and applies to confidential VM sizes, so it can't satisfy the data disk requirement. With encryption at host, temp disks are encrypted with platform-managed keys; the customer-managed key protects the OS and data disks.",
+   "ref": "https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption-overview"
+  },
+  {
+   "id": "q015",
+   "type": "single",
+   "domain": 1,
+   "skill": 3,
+   "section": "d1-resiliency-ransomware",
+   "stem": "After a ransomware exercise, Coho Winery wants its Azure VM backups to be tamper-proof. The VMs are backed up to a Recovery Services vault, and the backup policy keeps daily recovery points for 180 days. The security team requires that nobody, not even a subscription Owner, can delete a recovery point or shorten the retention that applies to it during the first 30 days after the point is created. The solution must still allow Finance to cut the policy retention from 180 to 60 days next year to reduce storage cost. What should you configure on the vault?",
+   "options": [
+    "Enable immutability based on the backup policy retention and lock it",
+    "Enable immutability for a specific duration of 30 days and leave it unlocked",
+    "Enable immutability for a specific duration of 30 days and lock it",
+    "Extend the soft delete retention period from 14 days to 180 days"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "<b>Time-based immutability</b> blocks deleting recovery points and shortening their retention for a fixed number of days after creation, and the policy retention can still be cut later as long as the new value is not below that duration, so a cut to 60 days works with a 30-day duration. <b>Locking</b> makes the setting irreversible, so not even a subscription Owner can switch it off. Immutability based on the policy retention keeps every point immutable for its whole retention, and an immutable vault disallows any policy change that reduces retention, so the planned cut to 60 days would be blocked. Leaving the setting unlocked lets anyone with the right permissions disable it and then delete points. Soft delete keeps deleted data recoverable for 14 to 180 days, but it does not block the deletion or the retention change.",
+   "ref": "https://learn.microsoft.com/en-us/azure/backup/backup-azure-immutable-vault-concept"
+  },
+  {
+   "id": "q016",
+   "type": "single",
+   "domain": 1,
+   "skill": 6,
+   "section": "d1-mcra-mcsb-zero-trust",
+   "stem": "Lucerne Publishing already runs Microsoft Purview Insider Risk Management. The security architect must make Microsoft Purview Data Loss Prevention block the sharing of sensitive files only for users whose behavior has pushed them to the Elevated insider risk level, while everyone else keeps a warning-only policy. Administrators must not have to move users between policies by hand. What should the architect configure?",
+   "options": [
+    "Adaptive Protection, so that DLP policy actions follow each user's insider risk level",
+    "An Insider Risk Management policy created from the Data leaks by priority users template",
+    "A Communication Compliance policy that reviews the messages of the flagged users",
+    "Two DLP policies, one that blocks and one that warns, each assigned to a static group"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "<b>Adaptive Protection</b> takes the insider risk levels (Elevated, Moderate, Minor) that Insider Risk Management calculates with machine learning and applies the matching DLP action (block, block with override or warn) automatically, so the block applies only while a user is Elevated and relaxes when the level falls. The <b>priority users</b> template raises alerts for an administrator-defined group of users; it doesn't change DLP enforcement. <b>Communication Compliance</b> reviews message content for conduct and regulatory violations and doesn't drive DLP actions. Two DLP policies on <b>static groups</b> would force administrators to move users between groups by hand, which the requirements rule out.",
+   "ref": "https://learn.microsoft.com/en-us/purview/insider-risk-management-adaptive-protection"
+  },
+  {
+   "id": "q017",
+   "type": "single",
+   "domain": 1,
+   "skill": 12,
+   "section": "d1-caf-waf-governance",
+   "stem": "Litware uses an Azure landing zone and has a self-service subscription vending process. Every new landing zone subscription must automatically get Microsoft Defender for Cloud enabled, activity logs and diagnostic settings sent to the central Log Analytics workspace in the management subscription, and Azure Monitor agents deployed to its virtual machines. Workload teams must not have to request or run anything, and the platform team wants to follow the policy-driven governance principle of the reference architecture. What should you recommend?",
+   "options": [
+    "Assign an Azure Blueprints definition that applies the baseline to each subscription when it is vended, and lock the resources it deploys.",
+    "Require each workload team to add the settings to the Bicep templates in its own repository and verify them in review before every deployment.",
+    "Assign Azure Policy initiatives that use the Deny effect at a management group the landing zone subscriptions inherit, so that every subscription gets the same guardrails.",
+    "Assign Azure Policy initiatives that use DeployIfNotExists and Modify effects at a management group the landing zone subscriptions inherit."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The landing zone reference implementations use <b>DeployIfNotExists and Modify policies</b> to configure exactly these supporting settings (Defender for Cloud and its exports, activity logs, diagnostic settings, Azure Monitor agents) for every subscription under the management group, which is what policy-driven governance means and needs no action from workload teams. The Deny effect only fails requests that do not comply; it never configures anything. Per-team Bicep templates depend on every team doing the work and give the platform team no guardrail. Azure Blueprints is being retired (January 31, 2027; new assignments can no longer be created since October 31, 2026) and is replaced by deployment stacks and template specs, so it is not a basis for a new baseline.",
+   "ref": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/enterprise-scale/dine-guidance"
+  },
+  {
+   "id": "q018",
+   "type": "single",
+   "domain": 2,
+   "skill": 16,
+   "section": "d2-security-operations",
+   "stem": "Fabrikam has 150 Windows and Linux servers in its datacenter and 40 virtual machines in another public cloud. The security team needs Windows security events and Linux syslog from all of them in its Microsoft Sentinel workspace. Requirements: the collection must use the same centrally managed data collection rules that already target Fabrikam's Azure VMs, and the agent must be deployed and managed at scale from Azure. What should you recommend?",
+   "options": [
+    "Install the Log Analytics agent on each server and configure the workspace ID and key on every machine.",
+    "Create a diagnostic setting for each server that sends its Windows security events and syslog to the workspace.",
+    "Onboard the servers to Azure Arc, deploy Azure Monitor Agent to them as an extension, and associate the existing data collection rules.",
+    "Assign an Azure Policy initiative that deploys the Azure Monitor Agent extension to all servers in the datacenter and in the other cloud."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Servers in a datacenter or another cloud become targetable by Azure only after the <b>Azure Arc Connected Machine agent</b> is installed, which costs nothing extra. Azure Monitor Agent then runs on them as an extension and uses the same data collection rules as Azure VMs, so deployment and configuration stay central. The Log Analytics agent was retired on August 31, 2024, is not supported, and is configured per workspace instead of through data collection rules. Diagnostic settings collect platform metrics, the Activity log and resource logs of Azure resources, so they cannot read the guest operating system logs of other servers. An Azure Policy initiative can deploy the agent at scale, but only to machines that are already visible to Azure, which these servers are not until they are onboarded to Azure Arc.",
+   "ref": "https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-migration"
+  },
+  {
+   "id": "q019",
+   "type": "single",
+   "domain": 2,
+   "skill": 22,
+   "section": "d2-identity-access",
+   "stem": "Litware synchronizes one on-premises Active Directory forest to Microsoft Entra ID. Requirements: Microsoft Entra ID must refuse a sign-in at the moment it is attempted when the user's on-premises account is disabled or outside permitted sign-in hours; Microsoft Entra ID Protection must report users with leaked credentials; and Litware will not deploy AD FS or any other federation farm. Which sign-in design should you recommend?",
+   "options": [
+    "Pass-through authentication, with password hash synchronization also turned on.",
+    "Password hash synchronization only, with seamless SSO for domain-joined devices.",
+    "Pass-through authentication only, with three authentication agents for availability.",
+    "Federation with AD FS, with password hash synchronization kept as a standby method."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "<b>Pass-through authentication</b> validates the password against on-premises Active Directory at every sign-in, so disabled accounts and sign-in hours are enforced at the moment of the attempt. ID Protection's leaked-credentials detection needs <b>password hash synchronization</b> whichever sign-in method you choose, so it must be enabled as well. Hash synchronization alone doesn't immediately enforce changes in on-premises account state. Pass-through alone leaves the leaked-credentials detection without the password hashes it needs, and federation with AD FS conflicts with the requirement to avoid a federation farm.",
+   "ref": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/choose-ad-authn"
+  },
+  {
+   "id": "q020",
+   "type": "single",
+   "domain": 2,
+   "skill": 32,
+   "section": "d2-privileged-access",
+   "stem": "Blue Yonder Airlines runs workloads in Azure, AWS and Google Cloud. Last year's plan assumed Microsoft Entra Permissions Management would reveal over-permissioned user and workload identities across all three clouds and show what an attacker could reach through them. Blue Yonder Airlines wants a Microsoft-native solution without a separate standalone product. What should you recommend?",
+   "options": [
+    "Create recurring Microsoft Entra access reviews for every identity that has access to a cloud resource.",
+    "Enable the paid Defender CSPM plan for all three clouds and use its CIEM capabilities and attack path analysis.",
+    "Keep the free Foundational CSPM plan for all three clouds and rely on its recommendations and secure score.",
+    "Deploy Microsoft Entra Permissions Management and onboard the AWS accounts and Google Cloud projects to it."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Microsoft Entra Permissions Management was retired on November 1, 2025, so a new design cannot depend on it. The CIEM capability that replaces it natively is part of the paid <b>Defender CSPM</b> plan in Defender for Cloud. It covers Entra identities, AWS IAM and Google Cloud IAM, and its attack path analysis and cloud security explorer show what over-permissioned identities can reach. The free Foundational CSPM plan gives recommendations and secure score but no attack path analysis. Entra access reviews recertify access to Entra-managed groups, applications and roles, so they do not evaluate AWS or Google Cloud permissions.",
+   "ref": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/permissions-management"
+  },
+  {
+   "id": "q021",
+   "type": "dropdown",
+   "domain": 2,
+   "skill": 37,
+   "section": "d2-regulatory-compliance",
+   "stem": "Wide World Importers created a custom policy definition whose effect is <code>deny</code> and that blocks public network access on storage accounts. It will assign the definition at the root management group in waves. Change control requires that wave 1 evaluates only resources in East US and reports violations without blocking any deployment. Later waves add regions in the same way, and enforcement will be switched on later by changing the override value, not by editing the definition. Complete the assignment.",
+   "format": "code",
+   "template": "{\n  \"properties\": {\n    \"displayName\": \"Deny public network access on storage accounts\",\n    \"policyDefinitionId\": \"/providers/Microsoft.Management/managementGroups/wwi-root/providers/Microsoft.Authorization/policyDefinitions/deny-public-storage\",\n    \"resourceSelectors\": [\n      {\n        \"name\": \"Wave1\",\n        \"selectors\": [\n          { \"kind\": \"{1}\", \"in\": [ \"eastus\" ] }\n        ]\n      }\n    ],\n    \"overrides\": [\n      { \"kind\": \"{2}\", \"value\": \"{3}\" }\n    ]\n  }\n}",
+   "blanks": [
+    {
+     "options": [
+      "resourceWithoutLocation",
+      "policyDefinitionReferenceId",
+      "resourceType",
+      "resourceLocation"
+     ],
+     "answer": 3
+    },
+    {
+     "options": [
+      "definitionVersion",
+      "policyEffect",
+      "enforcementMode",
+      "notScopes"
+     ],
+     "answer": 1
+    },
+    {
+     "options": [
+      "Manual",
+      "Deny",
+      "Disabled",
+      "Audit"
+     ],
+     "answer": 3
+    }
+   ],
+   "explanation": "Wave 1 is limited by region, so the selector kind is <code>resourceLocation</code>; <code>resourceType</code> filters by type, <code>resourceWithoutLocation</code> selects only subscription-level resources that have no location, and <code>policyDefinitionReferenceId</code> isn't a resource selector kind. To change the effect without editing the definition, use an override of kind <code>policyEffect</code>; <code>definitionVersion</code> pins a built-in version, while <code>enforcementMode</code> and <code>notScopes</code> are separate assignment properties, not override kinds. <b>Audit</b> reports non-compliance without blocking, so enforcement can be switched on later by changing only the override value to <code>Deny</code>, without editing the definition; <code>Deny</code> would block deployments in wave 1, <code>Disabled</code> would report nothing, and <code>manual</code> isn't interchangeable with other effects.",
+   "ref": "https://learn.microsoft.com/en-us/azure/governance/policy/how-to/policy-safe-deployment-practices"
+  },
+  {
+   "id": "q022",
+   "type": "single",
+   "domain": 3,
+   "skill": 43,
+   "section": "d3-posture-management",
+   "stem": "Contoso will connect its domain controllers (Tier 0) to Azure Arc so that the Azure Monitor Agent and the Defender for Endpoint extension can be deployed. The security team requires that no administrator in the Azure hierarchy, and no Azure Policy assignment inherited from a parent management group, can later push other extensions, such as the Custom Script Extension, to these servers. What should you recommend?",
+   "options": [
+    "Assign an Azure Policy definition at the root management group that denies every extension except the two approved ones.",
+    "Connect the domain controllers through an Azure Arc private link scope with public network access disabled.",
+    "Onboard the servers with a service principal that holds only the Azure Connected Machine Onboarding role.",
+    "Set an extension allowlist that names only the two approved extensions in the agent on each domain controller."
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "The Connected Machine agent has its own <b>local security controls</b>, such as an extension allowlist set with <code>azcmagent config</code>, and they take precedence over any restriction configured in the cloud, so even a privileged Azure administrator can't override them remotely; a dedicated subscription for Tier 0 servers is also recommended. An Azure Policy assignment is a cloud-side control that a sufficiently privileged account can edit or remove, and policy from a parent scope can itself change the server. A private link scope controls the network path to Azure Arc, not which operations the agent accepts. The onboarding service principal is used only to connect (onboard) the machine; it doesn't restrict who can push extensions afterward.",
+   "ref": "https://learn.microsoft.com/en-us/azure/azure-arc/servers/security-overview"
+  },
+  {
+   "id": "q023",
+   "type": "single",
+   "domain": 3,
+   "skill": 46,
+   "section": "d3-endpoints",
+   "stem": "Litware runs 600 Windows Server 2022 and Ubuntu servers in its own datacenters, and the servers can reach Azure endpoints over HTTPS. Security requires endpoint detection and response, file integrity monitoring of critical system files, and operating system baseline assessment against the Microsoft cloud security benchmark, all visible in Microsoft Defender for Cloud. The Microsoft Defender for Endpoint sensor must be deployed automatically, with the least administrative effort. What should you recommend?",
+   "options": [
+    "Onboard the servers directly to Microsoft Defender for Endpoint from the Defender portal and enable Defender for Servers Plan 2.",
+    "Onboard the servers as Azure Arc-enabled servers and enable Defender for Servers Plan 2 on the subscription.",
+    "Onboard the servers as Azure Arc-enabled servers and enable Defender for Servers Plan 1.",
+    "Deploy Azure Monitor Agent with data collection rules that send security events to a Log Analytics workspace."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Azure Arc is the recommended way to bring on-premises servers into Defender for Servers: Defender for Cloud then deploys the Defender for Endpoint extension automatically, and <b>Plan 2</b> adds file integrity monitoring and the OS baseline assessment, which relies on the machine configuration extension that Arc onboarding enables by default. <b>Direct onboarding</b> skips Azure Arc, so the servers get no Azure Policy or Guest Configuration, and Defender for Servers lists the baseline assessment as applicable only to Arc-onboarded machines. It supports Plan 1 plus only a subset of Plan 2, applies tenant-wide, and does not install the sensor either. <b>Plan 1</b> has neither file integrity monitoring nor the baseline assessment. <b>Azure Monitor Agent</b> is no longer the basis of Defender for Servers features and only supports the 500-MB ingestion benefit, so it delivers none of the three requirements.",
+   "ref": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/onboard-machines-with-defender-for-endpoint"
+  },
+  {
+   "id": "q024",
+   "type": "single",
+   "domain": 3,
+   "skill": 56,
+   "section": "d3-saas-paas-iaas",
+   "stem": "Southridge Video runs production AKS clusters and has enabled the Defender for Containers plan. A change board has not yet approved deploying any new component to the cluster nodes, so only capabilities that need no in-cluster component are active. Which requirement forces Southridge Video to deploy the Defender sensor?",
+   "options": [
+    "Vulnerability findings for images that are pushed to Azure Container Registry.",
+    "Posture recommendations for cluster configuration that Defender collects through the Kubernetes API.",
+    "Alerts when an unauthorized process starts inside a running container (binary drift).",
+    "An alert when a LoadBalancer service is created that exposes a workload to the internet."
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Runtime threat detection (process activity, binary drift, antimalware, DNS) is the capability that needs in-cluster components. On AKS that component is the <b>Defender sensor</b>, a DaemonSet that uses eBPF. The other three work agentless: image vulnerability assessment runs on registry pushes and periodic scans, posture assessment reads the Kubernetes API, and control plane detection, including exposed-service alerts, uses audit logs that Azure infrastructure supplies. Admission enforcement would need the separate Azure Policy for Kubernetes add-on, which isn't what this requirement asks for.",
+   "ref": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-containers-architecture"
+  },
+  {
+   "id": "q025",
+   "type": "order",
+   "domain": 3,
+   "skill": 58,
+   "section": "d3-network-sse",
+   "stem": "Fabrikam keeps customer data in Azure Storage accounts and Key Vaults that are protected only by resource firewalls, and nobody has a full list of the applications that reach them over public endpoints. The security team wants a network security perimeter to deny public access except for approved flows, without causing an outage. A Log Analytics workspace is already available to receive the perimeter's access logs. Arrange the actions in the order you should perform them.",
+   "items": [
+    "Create the network security perimeter, enable access logging to the workspace, and associate the storage accounts and key vaults in Transition mode.",
+    "Review the access logs for connections that only the resource firewalls allowed.",
+    "Create inbound and outbound access rules for the legitimate flows that the logs show.",
+    "Switch the resource associations to Enforced mode.",
+    "Monitor the access logs and add rules for any legitimate traffic that is now denied."
+   ],
+   "explanation": "Transition mode is the default and the safe starting point: the perimeter's rules are evaluated first, and when none matches, the resource's own firewall configuration still decides, so nothing breaks while you learn. Once access logging is enabled on the perimeter, the logs record whether each connection was approved by the perimeter or by the resource, which exposes the gaps; you then write the inbound (IP, subscription or service tag) and outbound (FQDN) rules those flows need. Only then do you switch to <b>Enforced</b> mode, where the resource obeys only perimeter rules, public access is denied by default and trusted-service access is not supported. Monitoring continues afterwards because anything still missing is now denied. Private link traffic is not affected by the perimeter in either mode.",
+   "ref": "https://learn.microsoft.com/en-us/azure/private-link/network-security-perimeter-transition"
+  },
+  {
+   "id": "q026",
+   "type": "single",
+   "domain": 4,
+   "skill": 63,
+   "section": "d4-microsoft-365",
+   "stem": "Adatum's 4,000 Windows 11 laptops are onboarded to Microsoft Defender for Endpoint Plan 2, and Adatum owns Microsoft Defender for Cloud Apps licenses. Many employees work from home. The security team wants a continuous report of the unsanctioned cloud apps that these users reach, with per-user and per-device detail, including traffic outside the corporate network. The solution must need no new infrastructure and minimal administrative effort. What should you recommend?",
+   "options": [
+    "Turn on the Defender for Cloud Apps setting in the Defender for Endpoint advanced features.",
+    "Deploy a Docker-based log collector on the network to receive syslog from the perimeter firewall.",
+    "Upload snapshot reports built from the corporate proxy logs at the end of every month.",
+    "Connect the Microsoft 365 app connector and review its activity log for cloud app usage."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Defender for Endpoint integration feeds endpoint network-transaction logs into <b>Cloud Discovery</b> with user and device context, reaches devices beyond the corporate network and needs no extra deployment, routing or traffic mirroring. A log collector needs infrastructure and sees only traffic that reaches the firewall feeding it, so employees working from home are missed. Snapshot reports are manual, ad hoc uploads rather than a continuous report. The Microsoft 365 connector is an API connector that exposes Microsoft 365 users, activities and files; it does not discover other cloud apps.",
+   "ref": "https://learn.microsoft.com/en-us/defender-cloud-apps/mde-integration"
+  },
+  {
+   "id": "q027",
+   "type": "single",
+   "domain": 4,
+   "skill": 72,
+   "section": "d4-applications",
+   "stem": "Litware's build farm creates hundreds of short-lived virtual machines in bursts and deletes them within hours. Every virtual machine must read blobs from the same storage account, and the role assignment must already exist when the first virtual machine is deployed. Which identity should you use?",
+   "options": [
+    "A user-assigned managed identity that is assigned to every virtual machine.",
+    "A system-assigned managed identity enabled on each virtual machine.",
+    "An app registration with a certificate installed on each virtual machine.",
+    "An app registration with a client secret stored in Key Vault."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "A <b>user-assigned managed identity</b> is created once, so its role assignment can exist before any virtual machine does, and every machine shares one identity and one set of role assignments. A system-assigned identity is created and deleted with each machine: its role assignment can't be created in advance, creating many identities in a short time can exceed the Microsoft Entra object-creation rate limit (HTTP 429), and each deleted identity keeps counting toward the Entra object limit for 30 days. App registrations with a certificate or a client secret add credentials to distribute, store and rotate, and <a href=\"https://learn.microsoft.com/en-us/entra/identity-platform/security-best-practices-for-app-registration\">Learn suggests considering a managed identity</a> instead of an app registration when the workload runs in Azure and doesn't sign in users, act as a web API or run in multiple tenants.",
+   "ref": "https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations"
+  },
+  {
+   "id": "q028",
+   "type": "single",
+   "domain": 4,
+   "skill": 78,
+   "section": "d4-data",
+   "stem": "Litware built an internal assistant on Microsoft Foundry. The back end calls the model deployment with the app's managed identity and forwards no end-user information. Microsoft Purview Data Security was enabled in the Foundry control plane and pay-as-you-go billing is active. The compliance team sees the prompts in Purview Audit and in the DSPM activity explorer, but the DLP and Insider Risk policies created for AI interactions never act on them. What should you change?",
+   "options": [
+    "Enable Purview Data Security for Foundry a second time, through the Defender for Cloud AI onboarding path",
+    "Create the DSPM for AI one-click policy that captures interactions for enterprise AI apps and scope it to all users",
+    "Call the model with the signed-in user's Entra ID user-context token, or pass the user context explicitly in each request",
+    "Apply encryption without sensitivity labels to the files that ground the assistant, so Purview can enforce it"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Purview Data Security policies can act on Foundry interactions only when the request identifies the end user: the call is authenticated with a <b>Microsoft Entra ID token issued in the user's context</b>, or it explicitly passes user context. Calls made any other way, such as with the app's own identity, appear only in Audit and in the activity explorer with their classifications, so the policies aren't applied. Enabling Purview Data Security through Defender for Cloud is an alternative way to onboard, and it doesn't change the authentication scenario. The one-click capture policy records interactions, which is already happening. Encryption without sensitivity labels isn't a supported Purview control for Foundry interactions.",
+   "ref": "https://learn.microsoft.com/en-us/purview/ai-azure-foundry"
+  },
+  {
+   "id": "q029",
+   "type": "multi",
+   "domain": 1,
+   "skill": 4,
+   "section": "d1-resiliency-ransomware",
+   "stem": "Adatum has 3,000 Windows 11 laptops that are Microsoft Entra joined and managed by Intune, 120 Windows Server and Linux VMs in Azure, 60 Linux servers in AWS and 40 Windows servers in a datacenter. Requirements: one update compliance view for all servers, patch windows assigned by subscription or tag, no dependency on Log Analytics or an Azure Automation account, and staged rollout of Windows quality updates to the laptops with the ability to expedite a critical fix. Which <b>TWO</b> solutions should you recommend?",
+   "options": [
+    "The Defender for Cloud recommendation System updates should be installed, remediated with Fix, for all servers",
+    "Azure Update Manager for the servers, with the AWS and datacenter servers connected through Azure Arc",
+    "Windows Server Update Services with Group Policy for all servers",
+    "Intune update rings and quality update policies for the laptops",
+    "Azure Update Manager for the laptops and all servers"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "select": 2,
+   "explanation": "<b>Azure Update Manager</b> is native to Azure VMs and Arc-enabled servers, has no Log Analytics or Automation account dependency, and supports scheduled windows with dynamic scoping by subscription, location or tag; machines outside Azure must first be connected through <b>Azure Arc</b>. Update Manager does not support Windows 10 or 11, so the laptops need <b>Intune</b> update rings and quality update policies, which include expedited updates. WSUS has limited cross-platform support: it serves Microsoft product updates to Windows Update Agent clients, so the Linux servers would still need another tool. The <code>Fix</code> action on the Defender for Cloud recommendation applies updates once, so it cannot provide recurring maintenance windows.",
+   "ref": "https://learn.microsoft.com/en-us/azure/update-manager/update-manager-faq"
+  },
+  {
+   "id": "q030",
+   "type": "single",
+   "domain": 1,
+   "skill": 7,
+   "section": "d1-mcra-mcsb-zero-trust",
+   "stem": "Relecloud runs a support agent on Microsoft Foundry. The agent only has to read an FAQ knowledge base and look up ticket status, but it was deployed with a managed identity that holds Contributor on the production subscription. A red-team exercise showed that a crafted email processed by the agent can make it delete a storage account. Relecloud must ensure that, even if a prompt injection succeeds, the agent cannot change anything outside its narrow task. Which control from the AI domain of the Microsoft cloud security benchmark v2 should the architect apply?",
+   "options": [
+    "AI-2: multi-layered content filtering of prompts, documents and model responses",
+    "AI-3: safety meta-prompts that tell the model to refuse destructive requests",
+    "AI-5: human approval before the agent runs any management operation",
+    "AI-4: least privilege for agent functions through a minimally scoped identity"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "<b>AI-4</b> limits the blast radius: giving the agent its own identity (Microsoft Entra Agent ID) with a role limited to the knowledge base and the ticket API, plus short-lived scoped tokens, leaves a successful injection with nothing destructive to call. <b>AI-2</b> and <b>AI-3</b> reduce the chance that an injection reaches or persuades the model, but they do nothing about what a successful injection can do. <b>AI-5</b> adds a human checkpoint, yet the agent would still hold Contributor and safety would depend on a reviewer catching every request, whereas the requirement is that the agent cannot act outside its task.",
+   "ref": "https://learn.microsoft.com/en-us/security/benchmark/azure/mcsb-v2-artificial-intelligence-security"
+  },
+  {
+   "id": "q031",
+   "type": "single",
+   "domain": 1,
+   "skill": 13,
+   "section": "d1-caf-waf-governance",
+   "stem": "Fabrikam deploys Azure infrastructure from Azure Pipelines. The security team requires that no credential is stored for the deployment identity, that production approvals cannot be circumvented by someone who can edit a pipeline's YAML, and that only pipelines extending a central, reviewed template can use the production identity. What should you recommend?",
+   "options": [
+    "Create a service connection that uses a service principal secret stored in Azure Key Vault, and put the approval on the production environment.",
+    "Create a workload identity federation service connection for each application and environment, and put the approval and a required-template check on the service connection.",
+    "Create one workload identity federation service connection with the Owner role on the production subscription, and put the approval on the production environment.",
+    "Run the production pipelines on a self-hosted agent in Azure and attach the user-assigned managed identity of every application to that agent."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Workload identity federation removes the stored credential, and a separate service connection and identity per application and environment keeps permissions granular. <b>Approvals on the service connection</b> cannot be sidestepped by editing pipeline code, whereas approvals on an environment can be bypassed in code, and a required-template check on the service connection (governed pipelines) lets only pipelines that extend the reviewed template use the identity. A secret in Key Vault is still a stored credential and relies on environment approvals. One shared Owner identity breaks least privilege and has the same environment-approval weakness. Attaching every application's managed identity to one agent lets anything that runs on the agent use all of them.",
+   "ref": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/considerations/security-considerations-overview"
+  },
+  {
+   "id": "q032",
+   "type": "multi",
+   "domain": 2,
+   "skill": 17,
+   "section": "d2-security-operations",
+   "stem": "Adatum onboarded its only Microsoft Sentinel workspace to the Microsoft Defender portal, where Defender creates all incidents. Requirements: every new high-severity incident must automatically start an existing Azure Logic Apps playbook that disables the affected user; the playbook sits in a different resource group from the workspace; no analyst may have to start it manually. Which <b>TWO</b> actions should you perform?",
+   "options": [
+    "Create an automation rule that triggers when an alert is created so that Defender XDR alerts are included.",
+    "Have analysts run the playbook manually on each incident in the Defender portal.",
+    "Create a Microsoft incident creation rule in Microsoft Sentinel so that Sentinel raises the high-severity incidents.",
+    "Assign the Microsoft Sentinel Playbook Operator role to the SOC analysts.",
+    "Create an automation rule that triggers when an incident is created, add a severity condition, and set the action to run the playbook.",
+    "Grant the Microsoft Sentinel Automation Contributor role to Microsoft Sentinel on the playbook's resource group."
+   ],
+   "answer": [
+    4,
+    5
+   ],
+   "select": 2,
+   "explanation": "An automation rule on the <b>incident created</b> trigger, with a severity condition and a run playbook action, is the supported pattern when Defender creates all incidents. Microsoft Sentinel starts playbooks through a service account, and that account needs the <b>Microsoft Sentinel Automation Contributor</b> role on the playbook's resource group before automation rules can run the playbook; an Owner or User Access Administrator grants it. The alert trigger sees only Microsoft Sentinel alerts in the Defender portal, not Defender XDR alerts; the Playbook Operator role and analysts running the playbook on each incident only support manual starts, which the requirements rule out; and Microsoft incident creation rules are not supported in the Defender portal, where Defender XDR creates every incident.",
+   "ref": "https://learn.microsoft.com/en-us/azure/sentinel/automation/automate-responses-with-playbooks"
+  },
+  {
+   "id": "q033",
+   "type": "multi",
+   "domain": 2,
+   "skill": 25,
+   "section": "d2-identity-access",
+   "stem": "Adatum wants a Conditional Access policy that requires the Phishing-resistant MFA authentication strength for all administrators. Before the policy is enforced, the architect must confirm its effect without prompting or blocking any administrator, and must be able to compare the results with the policies that are already enforced. Sign-in logs already stream to a Log Analytics workspace, and Adatum holds Microsoft Entra ID P1 licenses. Which <b>TWO</b> actions should you perform?",
+   "options": [
+    "Run the What If tool for representative administrators and cloud apps while the policy is in Report-only mode.",
+    "Create the policy in the Off state and run the What If tool for sample administrators.",
+    "Create the policy in Report-only mode and review the outcomes in the Conditional Access insights and reporting workbook.",
+    "Turn the policy On for a pilot group of administrators and watch the help desk for blocked sign-ins.",
+    "Scope the policy to a user action instead of cloud apps and set it to Report-only mode."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "select": 2,
+   "explanation": "<b>Report-only mode</b> evaluates the policy on real sign-ins without enforcing its controls, so administrators are never prompted or blocked, and the insights and reporting workbook (Entra ID P1 plus sign-in logs in Log Analytics) shows report-only and enabled policies side by side. The <b>What If</b> tool simulates a sign-in and lists the policies that would apply, but it evaluates only enabled and report-only policies, so a policy that is Off never appears. Turning the policy On for a pilot group enforces it and can prompt or block those administrators. Report-only mode isn't available for policies scoped to the User actions assignment.",
+   "ref": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-conditional-access-report-only"
+  },
+  {
+   "id": "q034",
+   "type": "order",
+   "domain": 2,
+   "skill": 29,
+   "section": "d2-privileged-access",
+   "stem": "Contoso wants every eligible Privileged Role Administrator to complete phishing-resistant MFA each time the role is activated. The team will enforce this by using a Microsoft Entra Conditional Access authentication context with Privileged Identity Management (PIM). Arrange the actions in the order you should perform them.",
+   "items": [
+    "Create a Conditional Access authentication context and publish it to apps.",
+    "Create and enable a Conditional Access policy that targets the authentication context, requires the phishing-resistant authentication strength and sets sign-in frequency to Every time.",
+    "In the PIM settings for the role, require the Conditional Access authentication context on activation and select that context.",
+    "Activate the role as an eligible test user and confirm that the reauthentication prompt appears."
+   ],
+   "explanation": "The policy can only target a context that already exists, so the context is created and published first. The policy must be enabled before PIM refers to the context: PIM falls back to ordinary MFA only when no policy targets the context, and that safeguard does not apply when the policy is off, in report-only mode or excludes the user. Only then is the context selected in the role settings. A test activation by an eligible user closes the loop. The policy targets the context for all or the eligible users, not the directory role, because the user has no role yet at activation time. Sign-in frequency <b>Every time</b> is what forces a fresh prompt at each activation; without it, a phishing-resistant sign-in already in the session satisfies the strength. One reauthentication then covers activations of other eligible roles for 10 minutes.",
+   "ref": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings"
+  },
+  {
+   "id": "q035",
+   "type": "single",
+   "domain": 3,
+   "skill": 45,
+   "section": "d3-posture-management",
+   "stem": "Graphic Design Institute has on-premises Windows servers and Active Directory, with devices onboarded to Defender for Endpoint, plus Azure subscriptions and an AWS account connected to Defender for Cloud. The CISO wants one view of attack paths that start on a compromised on-premises device, cross identities and end at a storage account with sensitive data, and wants to know which single asset sits on the most paths so that it can be fixed first. What should you recommend?",
+   "options": [
+    "Attack paths and choke points in Microsoft Security Exposure Management.",
+    "Attack path analysis in Defender for Cloud, using the Defender CSPM plan on the Azure and AWS subscriptions.",
+    "The Attack surface summary dashboard in Defender EASM, built from the company's discovery seeds.",
+    "The recommended actions list in Microsoft Secure Score, sorted by points still available."
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "<b>Security Exposure Management</b> generates <b>cross-workload</b> attack paths from Defender for Endpoint, Defender Vulnerability Management and Defender for Cloud data, so paths can span on-premises devices, identities and cloud resources. Its attack path dashboard lists <b>choke points</b>, nodes where several paths converge, including nodes that bridge on-premises and cloud, so one fix removes many paths. Defender for Cloud attack path analysis in the Azure portal works on the cloud security graph and is cloud only, so it can't start from an on-premises device. Defender EASM maps internet-facing assets from the outside and doesn't model internal lateral movement. Microsoft Secure Score ranks configuration improvements and doesn't chain assets into paths.",
+   "ref": "https://learn.microsoft.com/en-us/security-exposure-management/work-attack-paths-overview"
+  },
+  {
+   "id": "q036",
+   "type": "yesno",
+   "domain": 3,
+   "skill": 51,
+   "section": "d3-endpoints",
+   "stem": "Contoso is rolling out Windows LAPS to Windows 11 laptops that are Microsoft Entra joined, plus a few personal laptops that are only Microsoft Entra registered. Contoso also runs an on-premises Active Directory forest, and the service desk holds the Helpdesk Administrator role in Microsoft Entra ID. For each statement, select <b>Yes</b> if the statement is true. Otherwise, select <b>No</b>.",
+   "statements": [
+    {
+     "text": "A Microsoft Entra registered laptop can back up its Windows LAPS password to Microsoft Entra ID.",
+     "answer": false
+    },
+    {
+     "text": "A service-desk user who holds only the Helpdesk Administrator role can display the managed administrator password of an Entra-joined laptop.",
+     "answer": false
+    },
+    {
+     "text": "The Windows LAPS feature itself needs only a Microsoft Entra ID Free license when passwords are backed up to Microsoft Entra ID.",
+     "answer": true
+    },
+    {
+     "text": "Backing passwords up only to Microsoft Entra ID requires no change to the Active Directory schema.",
+     "answer": true
+    }
+   ],
+   "explanation": "Windows LAPS with Microsoft Entra ID supports only Entra joined and hybrid joined devices, so a registered (workplace joined) laptop cannot back up there. <b>Helpdesk Administrator</b> carries only the metadata permission, so reading the password itself needs Cloud Device Administrator, Intune Administrator or a custom role with the <code>password/read</code> action. The LAPS feature itself is available with Microsoft Entra ID Free, although related features such as custom roles, administrative units, Conditional Access and Intune have their own licensing. The one-time forest schema update is needed only when Active Directory is the backup target, not for Microsoft Entra ID (see <a href=\"https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory\">Get started with Windows LAPS and Windows Server Active Directory</a>).",
+   "ref": "https://learn.microsoft.com/en-us/entra/identity/devices/howto-manage-local-admin-passwords"
+  },
+  {
+   "id": "q037",
+   "type": "multi",
+   "domain": 3,
+   "skill": 54,
+   "section": "d3-saas-paas-iaas",
+   "stem": "Alpine Ski House serves a public web app from Azure App Service through Azure Front Door Standard, which applies the WAF. Testers reached the app directly on its default <code>azurewebsites.net</code> hostname and bypassed the WAF. The origin must stay a public endpoint, Front Door Premium isn't an option this year, and the restriction must keep working when Microsoft changes Front Door's address space. Which <b>TWO</b> actions should you perform so that only Alpine Ski House's own Front Door profile can reach the app?",
+   "options": [
+    "Enable virtual network integration on the app and attach a network security group to the integration subnet.",
+    "Filter on the <code>X-Azure-FDID</code> header, set to your profile's identifier, in the same access restriction rule.",
+    "Enable Private Link on the Front Door origin and approve the private endpoint connection.",
+    "Add the current Front Door IP ranges to the app's IP restriction rules.",
+    "Add an access restriction rule on the app that allows the <code>AzureFrontDoor.Backend</code> service tag.",
+    "Turn on App Service authentication with Microsoft Entra ID for all requests."
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "select": 2,
+   "explanation": "With a public origin, Front Door's guidance is to use two controls together: allow only the <code>AzureFrontDoor.Backend</code> service tag, and check the <code>X-Azure-FDID</code> header against your own profile ID, which App Service can do in the same access restriction rule. IP filtering alone isn't sufficient because other Azure customers use the same Front Door addresses, so the header is what pins your profile. Private Link origins exist only on Front Door Premium, and virtual network integration governs outbound calls and can't restrict inbound requests. Hard-coded IP ranges go stale because Front Door's address space changes regularly. App Service authentication on its own identifies callers but doesn't pin them to your Front Door profile; Front Door's managed-identity origin authentication is a separate feature configured on the Front Door side.",
+   "ref": "https://learn.microsoft.com/en-us/azure/frontdoor/origin-security"
+  },
+  {
+   "id": "q038",
+   "type": "dropdown",
+   "domain": 3,
+   "skill": 59,
+   "section": "d3-network-sse",
+   "stem": "Adatum uses Microsoft Entra Internet Access. The security profile <code>Finance-Web</code> is linked to a Conditional Access policy for the Finance group. It must block <code>rival.example</code> and every one of its subdomains, except that the research portal <code>research.rival.example</code> must stay reachable. The block policy already has priority 200. Complete the security profile.",
+   "format": "code",
+   "template": "Security profile: Finance-Web\n  Priority {1}  Allow  research.rival.example\n  Priority 200  Block  {2}",
+   "blanks": [
+    {
+     "options": [
+      "200",
+      "300",
+      "100",
+      "65000"
+     ],
+     "answer": 2
+    },
+    {
+     "options": [
+      "*.rival.example,rival.example",
+      "*.rival.example, rival.example",
+      "https://*.rival.example",
+      "*.rival.example"
+     ],
+     "answer": 0
+    }
+   ],
+   "explanation": "Within a security profile, filtering policies are processed in priority order from 100 (highest) to 65,000 (lowest), each priority must be unique, and evaluation stops at the first match. The allow exception has to be evaluated before the broader block, so it needs a number below 200: <code>100</code> works, whereas <code>300</code> and <code>65000</code> would let the block match first and <code>200</code> duplicates the existing priority. For the block, the wildcard <code>*.rival.example</code> matches subdomains but not the root domain, so both entries are required, written as a comma-separated list with no spaces. The wildcard alone would leave <code>rival.example</code> reachable, a value with a scheme such as <code>https://</code> is invalid because FQDN entries take the domain name only, and a space after the comma breaks the list format.",
+   "ref": "https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-configure-web-content-filtering"
+  },
+  {
+   "id": "q039",
+   "type": "yesno",
+   "domain": 4,
+   "skill": 66,
+   "section": "d4-microsoft-365",
+   "stem": "Fabrikam is piloting Microsoft 365 Copilot with its legal department. Documents and email in SharePoint, OneDrive and Exchange Online carry Microsoft Purview sensitivity labels, and some labels apply encryption. For each statement, select <b>Yes</b> if the statement is true. Otherwise, select <b>No</b>.",
+   "statements": [
+    {
+     "text": "Copilot can summarize a labeled document for a user whose usage rights include VIEW but not EXTRACT.",
+     "answer": false
+    },
+    {
+     "text": "Copilot does not return content that is protected by Double Key Encryption.",
+     "answer": true
+    },
+    {
+     "text": "A sensitivity label applied to the legal team's SharePoint site is inherited by the files in the site, so Copilot shows the site label for those files.",
+     "answer": false
+    },
+    {
+     "text": "A DLP policy that targets the Copilot location can stop Copilot from using files and emails that carry a specified sensitivity label.",
+     "answer": true
+    }
+   ],
+   "explanation": "Copilot honors Purview usage rights, so it needs <b>EXTRACT</b> as well as VIEW to return or summarize encrypted content; with VIEW alone it can only reference the item with a link. Items protected by <b>Double Key Encryption</b> are never returned, and Copilot cannot be used in an app while such an item is open. Labels applied to containers such as teams, groups and SharePoint sites are <b>not inherited</b> by the items in them, so the files do not show the container label in Copilot. A DLP policy for the Copilot location can block labeled files and emails, encrypted or not, from being processed, which covers content that its usage rights alone would still allow.",
+   "ref": "https://learn.microsoft.com/en-us/purview/ai-m365-copilot-considerations"
+  },
+  {
+   "id": "q040",
+   "type": "single",
+   "domain": 4,
+   "skill": 70,
+   "section": "d4-applications",
+   "stem": "Proseware has 150 development teams that use GitHub and Azure DevOps. The security architect must standardize application security testing so that every repository runs the same SAST, IaC and dependency scans, the most severe findings stop a merge, and developers see findings in the tools they already use without long delays. Which design should you recommend?",
+   "options": [
+    "A security wiki page that lists the approved scanners, with each team configuring its own pipelines and deciding which findings are serious enough to block a merge.",
+    "Organization-level pipeline templates that run the scanners in every repository, block merges on the most severe findings, and show the rest as pull request comments.",
+    "A nightly scan run by the central security team across every repository, with the combined findings emailed to each team lead on Monday morning.",
+    "The same templates in every repository, but every finding of any severity blocks the merge until the security board approves an exception."
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "The Learn architect guidance says organizational-level pipeline templates ensure consistency (centralized templates need an exception process), that critical and high-severity findings typically warrant blocking gates while medium and low findings are advisory, and that findings should appear in pull request comments so security controls don't slow developers into bypassing them. A wiki with team-managed pipelines leaves coverage and gating inconsistent, and a nightly external scan can neither gate a merge nor reach developers where they work. Blocking on every finding regardless of severity slows delivery enough that teams work around the control.",
+   "ref": "https://learn.microsoft.com/en-us/training/modules/design-solutions-secure-applications/2-design-implement-standards-secure-application-development"
+  },
+  {
+   "id": "q041",
+   "type": "single",
+   "domain": 4,
+   "skill": 79,
+   "section": "d4-data",
+   "stem": "Contoso's Azure Synapse Analytics workspace was created without a managed workspace virtual network. A new policy says that Spark pools and pipelines may send data only to approved targets, reached through managed private endpoints. What should you do?",
+   "options": [
+    "Add workspace IP firewall rules for the approved targets and enforce TLS 1.2 on the dedicated SQL pool",
+    "Turn on the managed virtual network and data exfiltration protection for the existing workspace",
+    "Create managed private endpoints in the existing workspace and block other outbound traffic with a network security group",
+    "Create a new workspace with a managed virtual network and approved-targets-only outbound traffic, then move the workloads"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "A managed workspace virtual network is chosen when a workspace is created and <b>can't be added or removed afterward</b>. Managed private endpoints, and the outbound setting that limits traffic to approved targets for data exfiltration protection, exist only in a workspace that has one, so the requirement means a new workspace and moving the workloads. Turning the network on for the existing workspace isn't possible, and managed private endpoints can't be created in a workspace without it. Workspace IP firewall rules decide which client addresses may connect to the workspace's public endpoints (dedicated and serverless SQL pools, and development); they don't control where Spark pools and pipelines send data.",
+   "ref": "https://learn.microsoft.com/en-us/azure/synapse-analytics/security/synapse-workspace-managed-vnet"
+  },
+  {
+   "id": "q042",
+   "type": "order",
+   "domain": 1,
+   "skill": 2,
+   "section": "d1-resiliency-ransomware",
+   "stem": "Fourth Coffee's production subscription was encrypted by human-operated ransomware. Recovery points of the business-critical SQL workload exist in two immutable Recovery Services vaults in separate backup subscriptions and regions, but the incident team has not confirmed that the production estate is clean. Arrange the recovery actions in the order you should perform them.",
+   "items": [
+    "Select the newest recovery point created before the suspected compromise from the primary or secondary vault.",
+    "Restore the recovery point into a newly provisioned, network-isolated clean environment.",
+    "Validate the data, the application and the security posture of the restored workload.",
+    "Promote the validated workload into a recovery production environment.",
+    "Redirect production traffic to the recovery environment and keep enhanced monitoring in place."
+   ],
+   "explanation": "The documented ransomware recovery flow starts by choosing a recovery point from before the compromise; immutability lets you trust that the point was not tampered with. You then restore it into a clean, network-isolated environment rather than overwriting production, because an in-place restore risks reinfection while the estate is unverified. Validation of the data, the application and the security posture must pass before the workload is promoted to a recovery production environment, and only then is traffic redirected, for example through DNS, Traffic Manager, Front Door or Application Gateway.",
+   "ref": "https://learn.microsoft.com/en-us/azure/architecture/security/ransomware-resilient-backup-architecture/"
+  },
+  {
+   "id": "q043",
+   "type": "yesno",
+   "domain": 1,
+   "skill": 8,
+   "section": "d1-mcra-mcsb-zero-trust",
+   "stem": "Contoso's CISO asks the architect to plan Zero Trust adoption across a hybrid estate by using the Zero Trust adoption framework overview and its business scenario articles. For each statement, select <b>Yes</b> if the statement is true. Otherwise, select <b>No</b>.",
+   "statements": [
+    {
+     "text": "The guidance reuses the lifecycle phases of the Cloud Adoption Framework for Azure, adapted for Zero Trust.",
+     "answer": true
+    },
+    {
+     "text": "The identity team should complete every identity recommendation across the whole estate before the endpoint team starts its work.",
+     "answer": false
+    },
+    {
+     "text": "Each business scenario breaks the work into four implementation stages with objectives that can be tracked.",
+     "answer": true
+    },
+    {
+     "text": "The adoption motion is repeated once for each application added to the environment, as in the Cloud Adoption Framework.",
+     "answer": false
+    }
+   ],
+   "explanation": "The Zero Trust guidance <b>reuses the Cloud Adoption Framework lifecycle phases</b> (define strategy, plan, ready, adopt, govern, manage; the Learn training units show govern and manage as one phase) adapted for Zero Trust, and each business scenario splits the work into <b>four implementation stages</b> with objectives that can be tracked, so those two statements are true. The functional areas are applied <b>together</b> to secure one part of the estate and then broadened, because identity work can only go so far before it has to be woven together with endpoint protection; finishing one area first is wrong. The scale motion also differs from the Cloud Adoption Framework's per-application process: Zero Trust introduces new security configurations <b>across the entire digital estate</b>, one piece of the architecture at a time, and then repeats for the next piece.",
+   "ref": "https://learn.microsoft.com/en-us/security/zero-trust/adopt/zero-trust-adoption-overview"
+  },
+  {
+   "id": "q044",
+   "type": "multi",
+   "domain": 1,
+   "skill": 11,
+   "section": "d1-caf-waf-governance",
+   "stem": "Fabrikam's new cloud governance team will introduce a standard that restricts the use of several Azure services across 40 subscriptions. The risk that the standard addresses is rated lower priority, and an earlier rollout blocked deployments without warning and frustrated the application teams. According to the Cloud Adoption Framework guidance for enforcing governance policies, which <b>TWO</b> elements should the governance team build into the enforcement approach it defines?",
+   "options": [
+    "Every deployment request is reviewed and approved manually before the resources are created, so that no unreviewed service is ever deployed.",
+    "The policy is assigned at resource group scope, so that each application team decides where the standard applies to its own resources.",
+    "The governance team creates and maintains the policy assignments in each subscription itself, so that enforcement stays consistent across the estate.",
+    "The approach keeps a short list of the services that must not be deployed rather than a long list of the services that are permitted.",
+    "The approach lists every service that teams may use, and anything that is not on the list is blocked by default, with exceptions handled case by case.",
+    "The policy is assigned at a management group first without blocking, the compliance results are reviewed, and restrictive enforcement follows once the risk is understood."
+   ],
+   "answer": [
+    3,
+    5
+   ],
+   "select": 2,
+   "explanation": "The CAF recommends a <b>monitor-first approach</b>, in particular for lower-priority risk: observe compliance and understand the risk before moving to restrictive controls, which prevents surprise blocking. It also prefers <b>block lists over allow lists</b>, because a short list of services that must not be used is easier to keep current than a long list of permitted ones. The governance team defines the approach but should not apply enforcement controls itself; platform and workload teams enforce within their scope, and policy is set at a high scope such as a management group so that it is inherited rather than repeated per subscription or resource group. Manual review of every deployment is reserved for cases where automation is not possible.",
+   "ref": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/govern/enforce-cloud-governance-policies"
+  },
+  {
+   "id": "q045",
+   "type": "dropdown",
+   "domain": 2,
+   "skill": 15,
+   "section": "d2-security-operations",
+   "stem": "Litware uses Microsoft Purview Audit (Premium). Every user in the legal department has Microsoft 365 E5 and the 10-Year Audit Log Retention add-on license. An existing custom audit log retention policy with priority 200 keeps all Microsoft Teams audit records for six months. You must retain the Teams audit records of the legal department's users for ten years, and the new policy must take precedence over the existing one. Complete the PowerShell command that creates the policy.",
+   "format": "code",
+   "template": "$policy = @{\n    Name              = \"Legal-Teams-10y\"\n    RecordTypes       = \"MicrosoftTeams\"\n    UserIds           = \"kim.akers@litware.example\", \"lee.gu@litware.example\"\n    RetentionDuration = \"{1}\"\n    Priority          = {2}\n}\nNew-UnifiedAuditLogRetentionPolicy @policy",
+   "blanks": [
+    {
+     "options": [
+      "TwelveMonths",
+      "SixMonths",
+      "TenYears",
+      "ThreeMonths"
+     ],
+     "answer": 2
+    },
+    {
+     "options": [
+      "10000",
+      "500",
+      "20",
+      "200"
+     ],
+     "answer": 2
+    }
+   ],
+   "explanation": "Ten-year retention is available for users who hold the per-user 10-Year Audit Log Retention add-on on top of E5, which the legal department has, so the duration is <code>TenYears</code>; <code>TwelveMonths</code>, <code>ThreeMonths</code> and <code>SixMonths</code> all fall short of ten years. Priority runs from 1 (highest) to 10000 (lowest) and the <b>lower number wins</b>, so the new policy needs a value below 200 to take precedence. <code>20</code> does; 500 and 10000 rank below the existing policy, and 200 is already the priority of the existing policy, so the command fails because every audit log retention policy needs a unique priority.",
+   "ref": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/new-unifiedauditlogretentionpolicy?view=exchange-ps"
+  },
+  {
+   "id": "q046",
+   "type": "yesno",
+   "domain": 2,
+   "skill": 26,
+   "section": "d2-identity-access",
+   "stem": "Trey Research is writing hardening requirements for Active Directory Domain Services. For each statement, select <b>Yes</b> if the statement is true. Otherwise, select <b>No</b>.",
+   "statements": [
+    {
+     "text": "A new Active Directory deployment on Windows Server 2025 requires LDAP signing on its domain controllers by default.",
+     "answer": true
+    },
+    {
+     "text": "Credential Guard is enabled by default on Windows Server 2025 domain controllers that meet the hardware requirements.",
+     "answer": false
+    },
+    {
+     "text": "A user account that is a member of the Protected Users group can still authenticate to the domain by using NTLM.",
+     "answer": false
+    },
+    {
+     "text": "When you reset the krbtgt password, you reset it twice and wait at least the maximum ticket lifetime (10 hours by default) between the resets.",
+     "answer": true
+    }
+   ],
+   "explanation": "Windows Server 2025 requires LDAP signing by default for new Active Directory deployments, while an upgrade keeps an existing signing policy. Credential Guard's default enablement applies to domain-joined, non-domain-controller systems that meet the hardware requirements, so domain controllers aren't covered by the default. Protected Users members can't authenticate with NTLM, can't use DES or RC4 in Kerberos pre-authentication, and can't be delegated. The <code>krbtgt</code> password is reset twice, with at least the maximum ticket lifetime between resets, because the account keeps a password history of two. The Credential Guard page referenced here covers the second statement; the others are documented in <a href=\"https://learn.microsoft.com/en-us/windows-server/identity/manage-ldap-signing-group-policy\">Configure LDAP Signing by Using Group Policy</a>, <a href=\"https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/protected-users-security-group\">Protected Users Security Group in Windows Server</a> and <a href=\"https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password\">AD Forest Recovery - Reset the krbtgt password</a>.",
+   "ref": "https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/"
+  },
+  {
+   "id": "q047",
+   "type": "multi",
+   "domain": 3,
+   "skill": 41,
+   "section": "d3-posture-management",
+   "stem": "Fabrikam has an AWS organization with 60 member accounts, and new accounts are created every month. Fabrikam wants Defender for Cloud to cover current and future accounts without creating a connector for each one, and wants the Azure Arc agent installed automatically on EC2 instances so that Defender for Servers can protect them. Which <b>TWO</b> actions should you perform?",
+   "options": [
+    "Make sure every EC2 instance runs the AWS Systems Manager agent with the AmazonSSMManagedInstanceCore policy.",
+    "Enable the Defender for Storage plan on the connector so that Azure Arc is provisioned automatically.",
+    "Create one connector for the AWS management account and choose the Management account onboarding type.",
+    "Install the Log Analytics agent on every EC2 instance so that Defender for Servers can onboard it.",
+    "Create the connector in an AWS Organizations delegated administrator account.",
+    "Create a connector for each member account by using the Single account onboarding type."
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "select": 2,
+   "explanation": "A connector for the <b>management account</b> creates connectors automatically for discovered member accounts and for accounts created later, so growth needs no per-account work. Arc auto-provisioning on EC2 relies on the <b>AWS Systems Manager agent</b> with the <code>AmazonSSMManagedInstanceCore</code> policy. Single-account connectors don't pick up new accounts, and delegated administrator accounts aren't supported for management-account onboarding. The Log Analytics agent was retired on August 31, 2024 and isn't how Defender for Servers onboards machines, and Defender for Storage protects Azure storage accounts and plays no part in provisioning Arc.",
+   "ref": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/quickstart-onboard-aws"
+  },
+  {
+   "id": "q048",
+   "type": "multi",
+   "domain": 4,
+   "skill": 73,
+   "section": "d4-applications",
+   "stem": "Adatum hosts partner-facing APIs in Azure API Management (Standard v2 tier). Clients connect from Adatum's virtual network and from on-premises over ExpressRoute, and must never reach the gateway from the internet. The gateway must also call backend services that run on private IP addresses in the same virtual network. Which <b>THREE</b> actions should you perform?",
+   "options": [
+    "Add a <code>validate-azure-ad-token</code> policy to every API.",
+    "Create an inbound private endpoint for the API Management instance.",
+    "Add an <code>ip-filter</code> policy that allows only Adatum's address ranges.",
+    "Disable public network access after the private endpoint exists.",
+    "Enable outbound virtual network integration with a delegated subnet.",
+    "Deploy the instance into the virtual network in internal injection mode."
+   ],
+   "answer": [
+    1,
+    3,
+    4
+   ],
+   "select": 3,
+   "explanation": "On Standard v2 the supported private pattern is an <b>inbound private endpoint</b> for clients combined with <b>outbound virtual network integration</b> for backends, and public network access can be disabled only after a private endpoint is configured, which completes the never-from-the-internet requirement. Virtual network injection in internal mode isn't available on Standard v2; injection is limited to the Developer, Premium and Premium v2 tiers. An <code>ip-filter</code> policy leaves the public endpoint reachable and does nothing for backend connectivity, and token validation authenticates callers but doesn't remove the internet path.",
+   "ref": "https://learn.microsoft.com/en-us/azure/api-management/virtual-network-concepts"
+  },
+  {
+   "id": "q049",
+   "type": "dropdown",
+   "domain": 4,
+   "skill": 80,
+   "section": "d4-data",
+   "stem": "Adatum plans to enforce Microsoft Entra authorization on all storage accounts. Before it assigns the Azure Policy effect that denies Shared Key access, the security team needs an Azure Resource Graph query that lists every storage account that still permits Shared Key authorization, including accounts where the property was never configured. Complete the query.",
+   "format": "code",
+   "template": "resources\n| where type =~ 'Microsoft.Storage/storageAccounts'\n| extend allowSharedKeyAccess = parse_json(properties).allowSharedKeyAccess\n| {1}\n| project subscriptionId, resourceGroup, name",
+   "blanks": [
+    {
+     "options": [
+      "where allowSharedKeyAccess == false",
+      "where isnotnull(allowSharedKeyAccess)",
+      "where isnull(allowSharedKeyAccess) or allowSharedKeyAccess == true",
+      "where allowSharedKeyAccess == true"
+     ],
+     "answer": 2
+    }
+   ],
+   "explanation": "The <code>allowSharedKeyAccess</code> property isn't set by default, and a storage account permits Shared Key authorization when the value is <b>null or true</b>, so the filter has to keep both cases. Testing only for true misses accounts that were never configured. Testing for a non-null value returns only accounts where someone set the property, including those that already block Shared Key. Testing for false lists exactly the accounts that are already compliant.",
+   "ref": "https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent"
+  },
+  {
+   "id": "q050",
+   "type": "yesno",
+   "domain": 4,
+   "skill": 69,
+   "section": "d4-applications",
+   "stem": "Litware connects Azure DevOps and GitHub to Microsoft Defender for Cloud. Litware uses the free Foundational CSPM capabilities and has not enabled the paid Defender CSPM plan. For each statement, select <b>Yes</b> if the statement is true. Otherwise, select <b>No</b>.",
+   "statements": [
+    {
+     "text": "Exposed-secret recommendations for Azure DevOps repositories can appear when GitHub Advanced Security for Azure DevOps is enabled on those repositories.",
+     "answer": true
+    },
+    {
+     "text": "Attack path analysis that includes the connected DevOps resources is available.",
+     "answer": false
+    },
+    {
+     "text": "Adding the Microsoft Security DevOps task to Azure DevOps pipelines and the action to GitHub workflows enables IaC misconfiguration recommendations.",
+     "answer": true
+    },
+    {
+     "text": "Running the Microsoft Security DevOps extension in an Azure DevOps pipeline also provides CredScan secret scanning.",
+     "answer": false
+    }
+   ],
+   "explanation": "The free tier reports DevOps inventory and scanner-backed findings: exposed secrets and open-source vulnerabilities in Azure DevOps come from GitHub Advanced Security for Azure DevOps, and IaC findings come from Microsoft Security DevOps or agentless code scanning. Attack path analysis, cloud security explorer, code-to-cloud mapping, IaC pull request annotations and SBOM queries belong to the paid Defender CSPM plan. CredScan inside Microsoft Security DevOps was deprecated on September 20, 2023 and replaced by GitHub Advanced Security for Azure DevOps.",
+   "ref": "https://learn.microsoft.com/en-us/azure/defender-for-cloud/devops-support"
+  },
+  {
+   "id": "q051",
+   "type": "single",
+   "domain": 1,
+   "skill": 2,
+   "section": "d1-resiliency-ransomware",
+   "caseStudy": "case-a",
+   "stem": "Based on requirement 1 and the backup table, what should you recommend?",
+   "options": [
+    "Enable immutability on <code>rsv-nwh-eus2</code> and lock it, so that no operation that could remove recovery points can be performed by anyone, including Security Engineering",
+    "Create a Resource Guard in <code>sub-security</code> in East US 2, give the backup administrators the Reader role, and exclude the Delete hybrid container operation so that on-premises container cleanup is not delayed",
+    "Create a Resource Guard in <code>sub-security</code> in East US 2, give the backup administrators the Reader role, and grant Backup MUA Operator to them only when Security Engineering approves",
+    "Create a Resource Guard in <code>sub-security</code> in Central US so that it sits outside the vault's region, and give the backup administrators the Reader role on it"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Requirement 1 needs a second authorization step that still lets Security Engineering approve destructive operations. <b>Multi-user authorization with a Resource Guard</b> provides that, and its protected operations include modifying a policy to reduce retention, stopping protection with data deletion and deleting hybrid (MABS) containers, all of which are protected by default. The Resource Guard must be in the same region as the vault, should sit in a subscription that another team controls, and the backup administrators may hold only Reader on it: they must not hold Contributor, Backup MUA Admin or Backup MUA Operator, so Security Engineering grants Backup MUA Operator just in time. A Resource Guard in Central US can't protect a vault in East US 2, and excluding the optional Delete hybrid container operation would let the on-premises team delete MABS containers without approval. A locked immutable vault is irreversible and blocks operations that could remove recovery points for everybody, so it offers no approval path.",
+   "ref": "https://learn.microsoft.com/en-us/azure/backup/multi-user-authorization"
+  },
+  {
+   "id": "q052",
+   "type": "multi",
+   "domain": 2,
+   "skill": 15,
+   "section": "d2-security-operations",
+   "caseStudy": "case-a",
+   "stem": "Based on requirement 2, which <b>TWO</b> actions should you perform?",
+   "options": [
+    "Create an audit log retention policy for the HIM users that covers Exchange and SharePoint records and keeps them for seven years",
+    "Assign Microsoft Purview Suite licenses to the HIM users",
+    "Assign the 10-Year Audit Log Retention add-on license to the HIM users",
+    "Rely on the default audit log retention policy, which keeps Exchange and SharePoint records of E5 users long enough",
+    "Copy the records to a Log Analytics workspace with seven-year retention by using the Microsoft 365 data connector in Microsoft Sentinel"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "select": 2,
+   "explanation": "All employees hold Microsoft 365 E5, so Audit (Premium) is already in place, but its default policy keeps Exchange, SharePoint, OneDrive and Microsoft Entra records for one year only. Seven years takes two things: a <b>custom audit log retention policy</b> scoped to the HIM users (the Microsoft Purview portal offers seven years as a duration) and the <b>10-Year Audit Log Retention add-on license</b> for those users, because the 3, 5, 7 and 10 year durations all require that add-on on top of E5, assigned to the user who generates the records. Assigning the add-on only to the 650 HIM staff keeps licensing costs low. Purview Suite licenses would only duplicate the Audit (Premium) rights that E5 already provides, and the default policy stops at one year. A Log Analytics copy made through the Microsoft 365 connector would not stay searchable in the Purview portal, and the records in the unified audit log would still expire after the default period.",
+   "ref": "https://learn.microsoft.com/en-us/purview/audit-log-retention-policies"
+  },
+  {
+   "id": "q053",
+   "type": "single",
+   "domain": 2,
+   "skill": 16,
+   "section": "d2-security-operations",
+   "caseStudy": "case-a",
+   "stem": "Based on requirement 3 and the AWS row of the environment table, what should you use to ingest the AWS data into Microsoft Sentinel?",
+   "options": [
+    "The legacy Amazon Web Services connector, which ingests CloudTrail management and data logs",
+    "The Amazon Web Services S3 connector, with an OIDC web identity provider and an IAM role that reads <code>nwh-log-archive</code>",
+    "Azure Monitor Agent on the EC2 instances, onboarded through Azure Arc, with a data collection rule",
+    "A scheduled Azure Function that reads the bucket and posts the objects to a data collection endpoint"
+   ],
+   "answer": [
+    1
+   ],
+   "explanation": "Requirement 3 needs three AWS log types that already land in an S3 bucket, with minimal effort. The <b>S3 connector</b> pulls VPC Flow Logs, GuardDuty findings, CloudTrail management and data events and CloudWatch logs from S3 by using SQS notifications, and its recommended setup script creates the OIDC web identity provider and the assumed IAM role for you. The legacy connector handles only CloudTrail management and data logs, so GuardDuty findings and VPC Flow Logs would be missing. Azure Monitor Agent collects data from the machines it runs on, not AWS service logs. A custom function would have to be built and maintained, which contradicts the minimal-effort constraint.",
+   "ref": "https://learn.microsoft.com/en-us/azure/sentinel/connect-aws"
+  },
+  {
+   "id": "q054",
+   "type": "yesno",
+   "domain": 3,
+   "skill": 51,
+   "section": "d3-endpoints",
+   "caseStudy": "case-a",
+   "stem": "Northwind will use Windows LAPS for requirement 4, back up the passwords to AD DS and enable password encryption. Based on requirement 4 and the Identity row of the environment table, for each statement select <b>Yes</b> if the statement is true. Otherwise, select <b>No</b>.",
+   "statements": [
+    {
+     "text": "After the domain functional level is raised to Windows Server 2016, Windows LAPS can manage the DSRM password on all six domain controllers.",
+     "answer": false
+    },
+    {
+     "text": "If Northwind leaves the account name unset in the policy, Windows LAPS manages the built-in local administrator account on each member server.",
+     "answer": true
+    },
+    {
+     "text": "Northwind can deploy the policy to the AD DS-only member servers by using Group Policy, and to the hybrid joined laptops by using Microsoft Intune and the Windows LAPS configuration service provider (CSP).",
+     "answer": true
+    },
+    {
+     "text": "A group that Northwind grants permission to query the passwords of the member servers in AD DS can also decrypt the encrypted passwords without further configuration.",
+     "answer": false
+    }
+   ],
+   "explanation": "At the 2016 domain functional level, <b>DSRM management works only on Windows Server 2019 and later domain controllers</b>, so Northwind's two Windows Server 2016 domain controllers stay unmanaged until they are upgraded. Without an account name in the policy, Windows LAPS manages the built-in local administrator account, which it identifies by its well-known relative identifier (RID) rather than by name. Group Policy is the usual way to deploy the policy to AD DS-joined devices, and hybrid joined devices can instead take it from Intune through the Windows LAPS CSP. Permission to query a password doesn't imply permission to decrypt it: decryption is set by the <code>ADPasswordEncryptionPrincipal</code> policy setting, which defaults to Domain Admins.",
+   "ref": "https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory"
+  },
+  {
+   "id": "q055",
+   "type": "single",
+   "domain": 3,
+   "skill": 61,
+   "section": "d3-network-sse",
+   "caseStudy": "case-a",
+   "stem": "Based on requirement 5 and the administrator table, which design should you recommend?",
+   "options": [
+    "Configure Quick Access with both subnets, assign all 38 administrators, and apply one Conditional Access policy that requires phishing-resistant MFA and a compliant device",
+    "Publish both subnets through Microsoft Entra application proxy and assign each administrator group to the published applications",
+    "Deploy Microsoft Entra Internet Access and add both subnets to the internet traffic forwarding profile with Conditional Access applied",
+    "Create one Global Secure Access app for each subnet, assign each app only to the matching groups, and target each app with its own Conditional Access policy"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "Quick Access is a single enterprise application, so its user assignment and the Conditional Access policy that targets it apply to every destination it contains: the vendor engineers could reach the domain controller subnet, and everyone would face the same controls. <b>A Global Secure Access (per-app) application for each subnet</b> gives each group of resources its own assignment and its own policy, and the connectors make only outbound connections, so no inbound firewall rule is needed. Application proxy publishes web applications, whereas Private Access extends access to any port and protocol, such as RDP and SSH. Internet Access protects traffic to the internet and SaaS apps, not private subnets.",
+   "ref": "https://learn.microsoft.com/en-us/entra/global-secure-access/concept-private-access"
+  },
+  {
+   "id": "q056",
+   "type": "single",
+   "domain": 1,
+   "skill": 12,
+   "section": "d1-caf-waf-governance",
+   "caseStudy": "case-b",
+   "stem": "Based on requirement 1 and the management group table, what should you recommend?",
+   "options": [
+    "Create a PCI management group under Landing Zones, move the checkout subscriptions into it, and assign the initiative to that management group",
+    "Assign the PCI DSS initiative to the Landing Zones management group and create exemptions for the subscriptions that are not in scope",
+    "Assign the PCI DSS initiative to the Online management group, which already contains the checkout subscriptions",
+    "Assign the PCI DSS initiative separately to each checkout subscription, and repeat the assignment for every new one"
+   ],
+   "answer": [
+    0
+   ],
+   "explanation": "The Azure landing zone guidance handles a requirement that applies to only some workloads by adding a new landing zone archetype: create a management group, here <b>PCI under Landing Zones</b>, assign the extra initiative there, and place the in-scope subscriptions in it. Subscriptions that subscription vending later places in that management group inherit the initiative automatically. Assigning the initiative at Landing Zones would also apply it to the Corp and Online workloads that are not in scope, and exempting them one by one is heavy administration. Assigning it at Online would still cover the storefront and marketing subscriptions. Assigning it subscription by subscription covers today's two subscriptions but needs a new assignment, and a chance for a mistake, for every future one.",
+   "ref": "https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/tailoring-alz"
+  },
+  {
+   "id": "q057",
+   "type": "single",
+   "domain": 3,
+   "skill": 57,
+   "section": "d3-saas-paas-iaas",
+   "caseStudy": "case-b",
+   "stem": "Based on requirement 3 and the AI shopping assistant row of the environment table, what should you do?",
+   "options": [
+    "Edit the Microsoft default guardrail that the deployment uses, and turn on document attack detection with the blocking action",
+    "Enable the Defender for AI services plan on the subscription so that suspected attacks on the deployment raise security alerts",
+    "Create a custom guardrail with a document attack (indirect attack) control that blocks, and assign it to the deployment",
+    "Create a custom guardrail that sets the blocking level of the Hate, Sexual, Self-harm and Violence controls to High, and assign it to the deployment"
+   ],
+   "answer": [
+    2
+   ],
+   "explanation": "Prompt Shields detect two kinds of attacks: user prompt attacks, which are enabled by default, and <b>document attacks</b> that hide instructions in third-party content such as the supplier PDFs and customer reviews. Document attack detection is off by default and must be added as a control, with blocking, to a guardrail that is assigned to the deployment. Microsoft default guardrails such as <code>Default.V2</code> can't be edited, so you create a custom one. The Hate, Sexual, Self-harm and Violence controls classify harmful content, not injected instructions. Defender for AI services raises security alerts about suspected attacks, but blocking the input before the model processes it is what a guardrail control with blocking does.",
+   "ref": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/content-filter-prompt-shields"
+  },
+  {
+   "id": "q058",
+   "type": "dropdown",
+   "domain": 4,
+   "skill": 72,
+   "section": "d4-applications",
+   "caseStudy": "case-b",
+   "stem": "Based on requirement 4, complete the job definition and the federated identity credential on <code>tt-deploy-prod</code>. The workflow is in the <code>tailwindtraders/storefront</code> repository, which was created in 2024, has not been renamed or transferred since July 15, 2026, and has not opted in to immutable subjects. Select the correct value for each blank.",
+   "format": "code",
+   "template": "jobs:\n  deploy-prod:\n    runs-on: ubuntu-latest\n    environment: production\n    permissions:\n      {1}: write\n    steps:\n      - uses: azure/login@v2\n        with:\n          client-id: ${{ vars.AZURE_CLIENT_ID }}\n          tenant-id: ${{ vars.AZURE_TENANT_ID }}\n          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}\n\n# credential.json for az ad app federated-credential create\n{\n  \"name\": \"storefront-production\",\n  \"issuer\": \"https://token.actions.githubusercontent.com\",\n  \"subject\": \"{2}\",\n  \"audiences\": [\"{3}\"]\n}",
+   "blanks": [
+    {
+     "options": [
+      "deployments",
+      "packages",
+      "id-token",
+      "security-events"
+     ],
+     "answer": 2
+    },
+    {
+     "options": [
+      "repo:tailwindtraders/storefront:environment:production",
+      "repo:tailwindtraders/storefront:environment:*",
+      "system:serviceaccount:storefront:deployer",
+      "repo:tailwindtraders/storefront:ref:refs/heads/main"
+     ],
+     "answer": 0
+    },
+    {
+     "options": [
+      "https://token.actions.githubusercontent.com",
+      "https://management.azure.com/",
+      "api://AzureADTokenExchangeUSGov",
+      "api://AzureADTokenExchange"
+     ],
+     "answer": 3
+    }
+   ],
+   "explanation": "The job must be allowed to request an OIDC token, which takes the <code>id-token: write</code> permission; the other permissions control different GitHub scopes. The federated identity credential's subject must exactly match the token's <code>sub</code> claim, and for jobs tied to an environment the name-based format is <code>repo:&lt;organization&gt;/&lt;repository&gt;:environment:&lt;name&gt;</code>. This repository still emits that format because it was created before July 15, 2026, has not been renamed or transferred since, and has not opted in to GitHub's <a href=\"https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-github-immutable-subjects\">immutable subjects</a>, which append the owner and repository IDs to the names and apply automatically to repositories created, renamed or transferred since that date. Only jobs that reference <code>production</code>, and therefore wait for the release managers' approval, can match it. A branch-based subject applies to jobs that are not tied to an environment, standard federated credentials don't support wildcard characters (<a href=\"https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-set-up-flexible-federated-identity-credential\">flexible federated credentials</a>, still in Preview, are the exception), and the <code>system:serviceaccount</code> format belongs to Kubernetes workloads. The recommended audience for public Azure is <code>api://AzureADTokenExchange</code>; the <a href=\"https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-config-app-trust-managed-identity\">US Government value</a> is for that sovereign cloud, and the management endpoint and the GitHub issuer URL are not token-exchange audiences.",
+   "ref": "https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust"
+  },
+  {
+   "id": "q059",
+   "type": "single",
+   "domain": 4,
+   "skill": 66,
+   "section": "d4-microsoft-365",
+   "caseStudy": "case-b",
+   "stem": "Based on requirement 5, what should you do?",
+   "options": [
+    "Create a DLP policy for the Microsoft Copilot, Copilot Chat, and Copilot Cowork location that blocks files with the Confidential sensitivity label",
+    "Turn on Restricted SharePoint Search and leave the supplier-negotiations site off the allow list",
+    "Remove the Everyone except external users group from the permissions of the supplier-negotiations site",
+    "Turn on Restricted Content Discovery for the supplier-negotiations site while its owners review the permissions"
+   ],
+   "answer": [
+    3
+   ],
+   "explanation": "Requirement 5 needs a temporary control that keeps one site out of Copilot responses and organization-wide search while permissions stay untouched. <b>Restricted Content Discovery</b> is a site-level setting built for that purpose: people who already have access can still open the content, and you remove the restriction when the permission review ends (it requires Copilot licenses, which Tailwind has assigned). Restricted SharePoint Search is retiring, new enablement has been blocked since July 31, 2026, and it isn't a security boundary because recently accessed or shared sites can still appear. A DLP policy for the Copilot location acts on sensitivity labels or sensitive information in prompts, and this site's files carry no labels. Removing the broad group is the eventual fix, but it would cut off everyone who uses the site today.",
+   "ref": "https://learn.microsoft.com/en-us/sharepoint/restricted-content-discovery"
+  },
+  {
+   "id": "q060",
+   "type": "multi",
+   "domain": 2,
+   "skill": 20,
+   "section": "d2-identity-access",
+   "caseStudy": "case-b",
+   "stem": "Based on requirement 6 and the agent table, which <b>TWO</b> Conditional Access policies should you create?",
+   "options": [
+    "A policy that targets Users, includes All users, applies at High user risk, covers All resources and blocks access",
+    "A policy that targets Users, includes a security group that holds the Support Mailbox agent user account, applies at High user risk, covers All resources and blocks access",
+    "A policy that targets Agents, includes only agent identities created from the <code>tt-ops</code> blueprint, applies at High agent risk, covers All resources and blocks access",
+    "A policy that targets Agents, includes All agent identities, applies at High agent risk, covers All resources and blocks access",
+    "A policy that targets Agents, includes All agent identities, applies at High agent risk, covers All resources and requires multifactor authentication",
+    "A policy that targets Agents, includes All agent users, applies at High agent risk, covers All resources and blocks access"
+   ],
+   "answer": [
+    3,
+    5
+   ],
+   "select": 2,
+   "explanation": "Conditional Access evaluates the subject of the token, so each access pattern needs its own policy. Inventory Reconciler signs in with its own agent identity, which a policy that targets <b>All agent identities</b> covers (agent risk is a Preview condition). Support Mailbox signs in as an agent user account, which that policy does not cover, so it needs a second policy that targets <b>All agent users</b> (Preview). Policies scoped to Users never apply to agent user accounts, and group-based inclusion isn't supported for them. A blueprint-scoped policy covers only identities created from that blueprint, and a policy for agent identities can't require multifactor authentication, because no interactive remediation is possible and Block is the only grant control. Order Assist acts for signed-in managers, so Conditional Access evaluates the manager rather than the agent.",
+   "ref": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/agent-id"
+  }
+ ]
+}
